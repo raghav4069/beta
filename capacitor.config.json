@@ -1,0 +1,12 @@
+{
+  "appId": "com.raghav.oneuiglass",
+  "appName": "One UI Glass",
+  "webDir": "dist",
+  "backgroundColor": "#000000",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
