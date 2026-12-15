@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Battery, BatteryCharging, Bell, ChevronRight, Cloud, CloudRain, CloudSun, Pause, Play, SkipBack, SkipForward, Sun } from "lucide-react";
 import { WIDGET_META, setNote, useStore, type WidgetType } from "../store";
 import { fmtDate, useBattery, useNow } from "../hooks";
@@ -29,6 +29,9 @@ export function WidgetCell({
 }) {
   const drag = useDrag();
   const meta = WIDGET_META[w];
+  const readSize = () => { try { const all = JSON.parse(localStorage.getItem("home-widget-sizes") || "{}"); return all[k] ?? { cols: meta.full ? cols : 2, rows: meta.rows }; } catch { return { cols: meta.full ? cols : 2, rows: meta.rows }; } };
+  const [size, setSize] = useState(readSize);
+  useEffect(() => { const update = (event: Event) => { const detail = (event as CustomEvent).detail; if (detail?.key === k) setSize({ cols: detail.cols, rows: detail.rows }); }; window.addEventListener("home-widget-size", update); return () => window.removeEventListener("home-widget-size", update); }, [k]);
   const lifted = drag.dragKey === k;
   return (
     <div
@@ -37,8 +40,8 @@ export function WidgetCell({
       data-index={index}
       className="noselect p-1.5"
       style={{
-        gridColumn: `span ${meta.full ? cols : 2}`,
-        gridRow: `span ${meta.rows}`,
+        gridColumn: `span ${Math.max(1, Math.min(cols, size.cols))}`,
+        gridRow: `span ${Math.max(1, Math.min(4, size.rows))}`,
         opacity: lifted && drag.dragMoved ? 0.25 : 1,
         transition: "opacity 0.15s",
       }}
