@@ -128,21 +128,20 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     brightness: slider(<Sun size={17} />, q.brightness, (n) => { setQuick({ brightness: n }); run(Native.brightness({ level: n / 100 })); }, "Brightness"),
     volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     media: (
-      <div className="glass oneplus-media-card flex min-h-[112px] items-center gap-3 rounded-[24px] p-3">
-        <div className="oneplus-album-art grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[17px]"><Play size={26} fill="currentColor" /></div>
-        <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch">
+      <div className="glass oneplus-media-card flex min-h-[142px] items-center gap-2.5 rounded-[22px] p-2.5">
+        <div className="oneplus-album-art grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[15px]"><Play size={25} fill="currentColor" /></div>
+        <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-0.5">
           <div className="min-w-0">
-            <div className="text-[9px] text-white/60">NOW PLAYING</div>
-            <div className="mt-1 truncate text-[13px] font-semibold">Media session</div>
-            <div className="truncate text-[10px] text-white/65">Connect a music app</div>
+            <div className="text-[9px] font-medium tracking-wide text-white/60">NOW PLAYING</div>
+            <div className="mt-1 truncate text-[12px] font-semibold">Media session</div>
+            <div className="truncate text-[9px] text-white/65">Connect a music app</div>
           </div>
           <div className="flex items-center gap-1">
             {([[ "previous", SkipBack ], [ "toggle", Play ], [ "next", SkipForward ]] as const).map(([key, Icon]) => (
-              <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-8 w-8 place-items-center rounded-full bg-white/10">
-                <Icon size={15} fill="currentColor" />
+              <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-7 w-7 place-items-center rounded-full bg-white/10">
+                <Icon size={14} fill="currentColor" />
               </button>
             ))}
-            <button onClick={() => run(Native.panel({ name: "SOUND_SETTINGS" }))} aria-label="Audio output" className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-white/10"><Volume2 size={14}/></button>
           </div>
         </div>
       </div>
@@ -155,9 +154,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         if (name) return run(Native.panel({ name }));
         run(Native.torch({ on: !q.flash }));
         setQuick({ flash: !q.flash });
-      }} className={`glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px] ${((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location)) ? "oneplus-tile-on" : "oneplus-tile-off"}`}>
-        <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}><Icon size={17} /></span>
-        <span className="min-w-0 truncate">{label}</span>
+      }} className={`quick-tile oneplus-round-toggle press flex w-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-[18px] px-1 py-1 text-center text-[9px] ${((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location)) ? "oneplus-tile-on" : "oneplus-tile-off"}`}>
+        <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}><Icon size={18} /></span>
+        <span className="oneplus-toggle-label block w-full truncate">{label}</span>
       </button>
     );
   }
@@ -193,8 +192,8 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               <div
                 key={id}
                 data-tile-id={id}
-                className={`relative min-w-0 min-h-0 ${((sizes[id] ?? 1) === 1 && (tileRows[id] ?? 1) === 1 && !["brightness", "volume", "media", "wifi", "sound"].includes(id)) ? "quick-item-compact" : ""}`}
-                style={{ gridColumn: id === "media" ? "span 4" : ["brightness", "volume"].includes(id) ? "span 2" : ["wifi", "sound"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume"].includes(id) ? "span 2" : id === "media" ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
+                className="relative min-w-0 min-h-0"
+                style={{ gridColumn: id === "media" ? "span 2" : ["brightness", "volume", "wifi", "sound"].includes(id) ? "span 1" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
                   if ((e.target as HTMLElement).tagName === "INPUT") return;
