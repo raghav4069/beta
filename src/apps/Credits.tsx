@@ -23,7 +23,7 @@ const FAMILY: Person[] = [
   { name: "Chacha Vishnu Gaur", role: "Chacha", note: "With thanks", color: "#7bdcb5" },
   { name: "Chachi Neetu Gaur", role: "Chachi", note: "With thanks", color: "#ff9fba" },
   { name: "Mama Anil Gaur", role: "Mama", note: "With thanks", color: "#8aa4ff" },
-  { name: "Mami Hii", role: "Mami", note: "With thanks", color: "#c4a8ff" },
+  { name: "Mami Ji", role: "Mami", note: "With thanks", color: "#c4a8ff" },
   { name: "Sheetal Gaur", role: "Mother", note: "With love", color: "#ff8fb8" },
   { name: "Shyam Gaur", role: "Father", note: "With love", color: "#5eead4" },
 ];
