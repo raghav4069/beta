@@ -339,6 +339,11 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
     case "navigation":
       return (
         <>
+          <Group title="Control centre size and position">
+            <Slider label="Panel width" value={st.panelWidth} min={70} max={100} onChange={(v) => set({ panelWidth: v })} fmt={(v) => `${v}%`} />
+            <Slider label="Panel height" value={st.panelHeight} min={65} max={100} onChange={(v) => set({ panelHeight: v })} fmt={(v) => `${v}%`} />
+            <Slider label="Panel top position" value={st.panelTop} min={0} max={25} onChange={(v) => set({ panelTop: v })} fmt={(v) => `${v}%`} />
+          </Group>
           <Group title="Performance">
             <Row title="Low-end mode" sub="Disable expensive blur effects" right={<Toggle on={st.lowEnd} onChange={(v) => set({ lowEnd: v })} />} />
             <Row title="Gaming mode" sub="Black surfaces, no blur and shorter animations" right={<Toggle on={st.gameMode} onChange={(v) => set({ gameMode: v })} />} />
