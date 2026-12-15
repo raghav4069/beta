@@ -33,6 +33,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [items, setItems] = useState(read);
   const [sizes, setSizes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
   const dragged = useRef<string | null>(null);
+  const longPressTimer = useRef<number>(0);
   const saveSize = (id: string, value: number) => { const next = { ...sizes, [id]: value }; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
   const [edit, setEdit] = useState(false);
   const [vol, setVol] = useState(50);
@@ -175,8 +176,16 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               <div
                 key={id}
                 className="relative min-w-0"
-                style={{ zoom: (sizes[id] ?? 100) / 100, gridColumn: ["brightness", "volume", "media"].includes(id) ? "1 / -1" : undefined }}
+                style={{ width: `${Math.max(55, Math.min(100, sizes[id] ?? 100))}%`, gridColumn: ["brightness", "volume", "media"].includes(id) ? "1 / -1" : undefined, justifySelf: "start" }}
                 draggable={edit}
+                onPointerDown={(e) => {
+                  if (edit || (e.target as HTMLElement).tagName === "INPUT") return;
+                  window.clearTimeout(longPressTimer.current);
+                  longPressTimer.current = window.setTimeout(() => setEdit(true), 520);
+                }}
+                onPointerUp={() => window.clearTimeout(longPressTimer.current)}
+                onPointerCancel={() => window.clearTimeout(longPressTimer.current)}
+                onContextMenu={(e) => { e.preventDefault(); setEdit(true); }}
                 onDragStart={() => { dragged.current = id; }}
                 onDragOver={(e) => { if (edit) e.preventDefault(); }}
                 onDrop={(e) => {
@@ -192,7 +201,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {section[id]}
                 {edit && (
                   <div className="absolute -top-2 right-0 z-10 flex items-center gap-1 rounded-xl bg-black/65 p-1">
-                    <input aria-label={`Size ${id}`} type="range" min="70" max="130" step="5" value={sizes[id] ?? 100} onChange={(e) => saveSize(id, Number(e.target.value))} className="w-16" />
+                    <input aria-label={`Size ${id}`} type="range" min="55" max="100" step="5" value={sizes[id] ?? 100} onChange={(e) => saveSize(id, Number(e.target.value))} className="w-16" />
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
                     {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}
                     <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
