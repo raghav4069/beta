@@ -40,7 +40,7 @@ export interface Settings {
   phoneName: string;
   wallpaper: string;
   customWallpaper: string | null;
-  accent: string;
+  accent: string;\n  quickAccent: string;
   blur: number;
   tint: number;
   drawerLayout: DrawerLayout;
@@ -110,7 +110,7 @@ export const defaultState = (): State => ({
     phoneName: "Raghav’s phone",
     wallpaper: "bear",
     customWallpaper: null,
-    accent: "blue",
+    accent: "blue",\n    quickAccent: "blue",
     blur: 24,
     tint: 0.38,
     drawerLayout: "vertical",
