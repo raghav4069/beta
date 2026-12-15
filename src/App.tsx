@@ -86,7 +86,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
   const [page, setPageState] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [focusToken, setFocusToken] = useState(0);
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);\n  const [panelMode, setPanelMode] = useState<"control" | "notifications">("control");
   const [win, setWin] = useState<Win | null>(null);
   const [overlay, setOverlay] = useState<null | "edit" | "widgets" | "recents" | "hidden">(null);
   const [pinDialog, setPinDialog] = useState<PinDialog | null>(null);
@@ -257,7 +257,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
 
   /* ---- navigation ---- */
   const edgeBack = useSwipe({ onRight: goBack, threshold: 50 });
-  const statusSwipe = useSwipe({ onDown: () => setPanelOpen(true), threshold: 20 });
+  const controlSwipe = useSwipe({ onDown: () => { setPanelMode("control"); setPanelOpen(true); }, threshold: 20 });\n  const notificationSwipe = useSwipe({ onDown: () => { setPanelMode("notifications"); setPanelOpen(true); }, threshold: 20 });
   const navPad = 10;
   const widgetCtx = useMemo(() => ({ openPanel: () => setPanelOpen(true), openApp: (id: string) => openApp(id) }), [openApp]);
   const busy = drawerOpen || panelOpen || !!win || !!overlay || !!pinDialog || !!infoId;
