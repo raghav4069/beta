@@ -17,11 +17,11 @@ const TOGGLES: [string, string, typeof Wifi, string?][] = [
   ["saver", "Power saving", BatteryLow, "BATTERY_SAVER_SETTINGS"],
   ["nfc", "NFC", Nfc, "NFC_SETTINGS"],
 ];
-const SECTIONS = ["connect", "brightness", "volume", "toggles", "media"];
+const SECTIONS = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t) => t[0]), "media"];
 const KEY = "panel-layout";
-const ORDER85 = ["connect", "toggles", "brightness", "volume", "media"];
+const ORDER85 = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t) => t[0]), "media"];
 const read = (): string[] => {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return v; } catch { /* first run */ }
+  try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return v.flatMap((x) => x === "connect" ? ["wifi", "bluetooth"] : x === "toggles" ? TOGGLES.map((t) => t[0]) : [x]).filter((x) => SECTIONS.includes(x)); } catch { /* first run */ }
   return [...SECTIONS, ...TOGGLES.map((t) => t[0])];
 };
 const run = (p: Promise<unknown>) => void p.catch(() => {});
@@ -44,12 +44,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});
   useEffect(() => {
     if (!open) return;
-    let last = performance.now();
     const refresh = () => run(Native.status().then((r) => { setLive(r); setVol(10 + r.volume * 90); }));
     refresh();
     const t = window.setInterval(() => {
       const late = performance.now() - last - 5000;
-      last = performance.now();
       if (document.hidden || late > 500 || start.current) return;
       requestAnimationFrame((a) => requestAnimationFrame((b) => { if (b - a < 50) refresh(); }));
     }, 5000);
@@ -89,37 +87,22 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   );
 
   const section: Record<string, ReactNode> = {
-    connect: (
-      <div className="grid grid-cols-2 gap-2">
-        {([[ "Wi-Fi", Wifi, "WIFI_SETTINGS" ], [ "Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS" ]] as const).map(([label, Icon, name]) => {
-          const active = name === "WIFI_SETTINGS" ? live.wifi !== false : true;
-          return (
-            <button key={name} onClick={() => run(Native.panel({ name }))} className={`glass hyperos-connect-tile ${active ? "" : "inactive"} press flex min-w-0 flex-col items-start gap-2 rounded-[20px] p-2.5 text-left text-[11px]`}>
-              <span className={circle(active)}><Icon size={19} /></span>
-              <span className="font-medium">{label}</span>
-              <span className="truncate text-[9px] text-white/65">{active ? "On" : "Off"}</span>
-            </button>
-          );
-        })}
-      </div>
+    wifi: (
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className="glass hyperos-connect-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
+        <span className={circle(live.wifi !== false)}><Wifi size={19} /></span>
+        <span className="font-medium">Wi-Fi</span>
+        <span className="text-[9px] text-white/65">{live.wifi === false ? "Off" : "Settings"}</span>
+      </button>
+    ),
+    bluetooth: (
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass hyperos-connect-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
+        <span className={circle(true)}><Bluetooth size={19} /></span>
+        <span className="font-medium">Bluetooth</span>
+        <span className="text-[9px] text-white/65">Settings</span>
+      </button>
     ),
     brightness: slider(<Sun size={17} />, q.brightness, (n) => setQuick({ brightness: n }), "Brightness"),
     volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
-    toggles: (
-      <div className="toggle-card glass grid grid-cols-2 gap-x-1 gap-y-3 rounded-[22px] p-3">
-        {TOGGLES.filter((t) => items.includes(t[0])).map(([id, label, Icon, name]) => (
-          <button key={id} aria-label={label} onClick={() => {
-            if (edit) return save(items.filter((x) => x !== id));
-            if (name) return run(Native.panel({ name }));
-            run(Native.torch({ on: !q.flash }));
-            setQuick({ flash: !q.flash });
-          }} className="press flex min-w-0 items-center gap-2 text-left text-[10px]">
-            <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <Minus size={17} /> : <Icon size={17} />}</span>
-            <span className="min-w-0 truncate">{label}</span>
-          </button>
-        ))}
-      </div>
-    ),
     media: (
       <div className="glass flex flex-wrap items-center justify-around gap-1 rounded-[20px] p-2">
         <span className="w-full text-[10px] text-white/65">Media</span>
@@ -132,6 +115,19 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
       </div>
     ),
   };
+  for (const [id, label, Icon, name] of TOGGLES) {
+    section[id] = (
+      <button onClick={() => {
+        if (edit) return;
+        if (name) return run(Native.panel({ name }));
+        run(Native.torch({ on: !q.flash }));
+        setQuick({ flash: !q.flash });
+      }} className="glass press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px]">
+        <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}><Icon size={17} /></span>
+        <span className="min-w-0 truncate">{label}</span>
+      </button>
+    );
+  }
 
   const shown = items.filter((x) => SECTIONS.includes(x));
   const customised = localStorage.getItem(KEY) !== null;
@@ -159,7 +155,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             <button onClick={() => setEdit(!edit)} aria-label="Edit controls" className="glass-soft grid h-8 w-8 place-items-center rounded-full">{edit ? <CheckCircle2 size={15} /> : <Pencil size={15} />}</button>
             <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-8 w-8 place-items-center rounded-full"><Settings size={15} /></button>
           </div>
-          <div className="no-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
+          <div className="no-scrollbar min-h-0 flex-1 grid grid-cols-2 content-start gap-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
             {shown.map((id, i) => (
               <div key={id} className="relative">
                 {section[id]}
