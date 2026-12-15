@@ -125,6 +125,12 @@ function load(): State {
       settings: { ...d.settings, ...(p.settings ?? {}) },
       quick: { ...d.quick, ...(p.quick ?? {}) },
     };
+    // Existing beta installs inherited low-end mode before the HyperOS blur pass.
+    // Migrate that old default once, while keeping the user's later choice intact.
+    if (s.settings.theme === "hyperos" && localStorage.getItem("hyperos-blur-migrated") !== "1") {
+      s.settings.lowEnd = false;
+      localStorage.setItem("hyperos-blur-migrated", "1");
+    }
     // sanity-check saved settings so a corrupted value can never break the UI
     if (!DRAWER_LAYOUTS.includes(s.settings.drawerLayout)) s.settings.drawerLayout = d.settings.drawerLayout;
     if (s.settings.cols !== 4 && s.settings.cols !== 5) s.settings.cols = 4;
