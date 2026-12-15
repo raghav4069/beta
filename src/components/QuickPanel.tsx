@@ -29,6 +29,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [notificationError, setNotificationError] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
+  const [actionMenu, setActionMenu] = useState<string | null>(null);
+  const longPressTimer = useRef<number | null>(null);
+  const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
+  const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
   const tileDrag = useRef<{id:string;x:number;y:number;fromExpanded:boolean}|null>(null);
   const tileMoved = useRef(false);
   const [dy, setDy] = useState(0);
@@ -59,7 +63,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const verticalSlider = (value:number,set:(n:number)=>void,Icon:typeof Sun,label:string) => (
     <div className="oxygen-vertical-slider">
       <Icon size={18}/>
-      <div className="oxygen-vertical-range-wrap"><input aria-label={label} type="range" min="10" max="100" value={value} onChange={e=>set(+e.target.value)} className="oxygen-vertical-range" style={{"--fill":((value-10)/90*100)+"%"} as React.CSSProperties}/></div>
+      <div className="oxygen-vertical-range-wrap"><input aria-label={label} type="range" min="10" max="100" value={value} onChange={e=>set(+e.target.value)} className="oxygen-vertical-range" style={{"--fill":((value-10)/90*100)+"%","--quick-accent":quickAccent} as React.CSSProperties}/></div>
       <span className="oxygen-slider-percent">{Math.round(value)}%</span>
     </div>
   );
@@ -87,7 +91,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   return (
     <div className="absolute z-50" style={{width:settings.panelWidth+"%",height:settings.panelHeight+"%",left:(100-settings.panelWidth)/2+"%",top:settings.panelTop+"%",visibility:open?"visible":"hidden",transition:"visibility 0s "+(open?"0s":"0.25s")}} aria-hidden={!open}>
-      <div className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col overflow-hidden px-4 pb-5 pt-10" style={{transform:open?"translateY("+dy+"px)":"translateY(-100%)",transition:dy?"none":"transform .25s ease-out"}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(moved.current){e.stopPropagation();moved.current=false;}}}>
+      <div className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col overflow-hidden px-4 pb-5 pt-10" style={{transform:open?"translateY("+dy+"px)":"translateY(-100%)",transition:dy?"none":"transform .25s ease-out","--quick-accent":quickAccent} as React.CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(moved.current){e.stopPropagation();moved.current=false;}}}>
         <div data-panel-handle className="mb-4 flex shrink-0 items-center gap-2">
           <div className="min-w-0 flex-1 leading-none"><div className="text-[30px] font-semibold tracking-tight">{fmtTime(now)}</div><div className="mt-2 text-[12px] text-white/60">{fmtDate(now)}</div></div>
           <button onClick={()=>setEdit(v=>!v)} aria-label="Edit panel" className="glass-soft grid h-10 min-w-10 place-items-center rounded-full px-3 text-[13px]">{edit?"Done":<Pencil size={17}/>}</button>
@@ -123,7 +127,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {wideTile("torch","Flashlight",Flashlight,q.flash,()=>toggleAction("flash"),q.flash?"On":"Off")}
                 {wideTile("mobile-data","Mobile data",ArrowUpDown,false,()=>openPanel("DATA_USAGE_SETTINGS"),"SIM and data settings")}
               </div>
-              {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onPointerDown={e=>{if(edit)tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};}} onPointerUp={e=>finishTileDrag(id,e,true)} onClick={()=>{if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>:null;})}</div></div>}
+              {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onPointerDown={e=>{if(edit)tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};}} onPointerUp={e=>finishTileDrag(id,e,true)} onContextMenu={e=>{if(edit){e.preventDefault();openActionMenu(id);}}} onPointerDown={e=>{if(edit){tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};longPressTimer.current=window.setTimeout(()=>openActionMenu(id),520);}}} onPointerUp={e=>{if(longPressTimer.current)window.clearTimeout(longPressTimer.current);finishTileDrag(id,e,true);}} onClick={()=>{if(actionMenu===id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>{edit&&<div className="oxygen-tile-actions"><button onClick={()=>setExpanded(v=>v.filter(x=>x!==id))}>Move in</button><button onClick={()=>setHidden(v=>[...v,id])}>Remove</button></div>}</div>:null;})}</div></div>}
                 <div className="oxygen-small-grid">
                 {SMALL.filter(t=>!hidden.includes(t.id)&&!expanded.includes(t.id)).map(renderSmall)}
               </div>
