@@ -694,3 +694,49 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .oneplus-control-center * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Final OxygenOS 16.1 layout tuning: media card, paired vertical sliders, paired network/audio pills. */
+.oneplus-control-center .oneplus-control-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 9px;
+  row-gap: 9px;
+}
+.oneplus-control-center .oneplus-media-card {
+  min-height: 112px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.115);
+}
+.oneplus-control-center .oneplus-pill-tile {
+  min-height: 58px;
+  height: 100%;
+  border-radius: 999px;
+  padding: 7px 9px;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.oneplus-control-center .oneplus-pill-tile .grid {
+  width: 34px;
+  height: 34px;
+}
+.oneplus-control-center .oneplus-control-slider {
+  min-height: 128px;
+  height: 100%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: rgba(255,255,255,.12);
+}
+.oneplus-control-center .oneplus-range-vertical {
+  height: 78px;
+  width: 26px;
+  touch-action: pan-x;
+}
+@media (max-height: 700px) {
+  .oneplus-control-center .oneplus-media-card { min-height: 96px; }
+  .oneplus-control-center .oneplus-control-slider { min-height: 112px; }
+  .oneplus-control-center .oneplus-range-vertical { height: 64px; }
+}
