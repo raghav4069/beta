@@ -29,6 +29,21 @@ export function ContextMenuLayer({ onOpen, onInfo, onLockRequest, getPage, toast
   const sy = screen?.top ?? 0;
 
   const items: { icon: ReactNode; label: string; danger?: boolean; run: () => void }[] = [];
+  const resizeWidget = (axis: "cols" | "rows", delta: number) => {
+    const key = m.key;
+    let current = { cols: 2, rows: 2 };
+    try { current = { ...current, ...(JSON.parse(localStorage.getItem("home-widget-sizes") || "{}")[key] || {}) }; } catch { /* use defaults */ }
+    const next = {
+      cols: Math.max(1, Math.min(s.settings.cols, current.cols + (axis === "cols" ? delta : 0))),
+      rows: Math.max(1, Math.min(4, current.rows + (axis === "rows" ? delta : 0))),
+    };
+    try {
+      const all = JSON.parse(localStorage.getItem("home-widget-sizes") || "{}");
+      all[key] = next;
+      localStorage.setItem("home-widget-sizes", JSON.stringify(all));
+    } catch { /* local storage unavailable */ }
+    window.dispatchEvent(new CustomEvent("home-widget-size", { detail: { key, ...next } }));
+  };
   const close = drag.closeMenu;
   if (m.type === "widget") {
     items.push({
@@ -40,6 +55,11 @@ export function ContextMenuLayer({ onOpen, onInfo, onLockRequest, getPage, toast
         toast("Widget removed");
       },
     });
+    items.push({ icon: <Columns3 size={18} />, label: "Width −", run: () => resizeWidget("cols", -1) });
+    items.push({ icon: <Columns3 size={18} />, label: "Width +", run: () => resizeWidget("cols", 1) });
+    items.push({ icon: <LayoutGrid size={18} />, label: "Height −", run: () => resizeWidget("rows", -1) });
+    items.push({ icon: <LayoutGrid size={18} />, label: "Height +", run: () => resizeWidget("rows", 1) });
+    items.push({ icon: <Pin size={18} />, label: "Position (drag)", run: () => toast("Long-press and drag the widget to reposition it") });
   } else {
     const id = m.appId!;
     const app = APP_MAP[id];
