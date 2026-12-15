@@ -92,7 +92,7 @@ export const defaultState = (): State => ({
   dismissed: [],
   settings: {
     theme: "hyperos",
-    lowEnd: true,
+    lowEnd: false,
     mode: "dark",
     phoneName: "Raghav’s phone",
     wallpaper: "bear",
