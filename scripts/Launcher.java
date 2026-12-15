@@ -120,7 +120,18 @@ public class Launcher extends Plugin {
     } catch (Exception e) { call.reject(e.getMessage()); }
   }
 
-  @PluginMethod public void notificationAccess(PluginCall call) {\n    try { getActivity().startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); call.resolve(); }\n    catch (Exception e) { call.reject(e.getMessage()); }\n  }\n\n  @PluginMethod public void notifications(PluginCall call) {\n    String enabled = android.provider.Settings.Secure.getString(getContext().getContentResolver(), "enabled_notification_listeners");\n    boolean granted = enabled != null && enabled.contains(getContext().getPackageName());\n    JSObject out = new JSObject(); out.put("granted", granted); out.put("notifications", NotificationService.snapshot()); call.resolve(out);\n  }\n\n  @PluginMethod public void permissions(PluginCall call) {
+  @PluginMethod public void notificationAccess(PluginCall call) {
+    try { getActivity().startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); call.resolve(); }
+    catch (Exception e) { call.reject(e.getMessage()); }
+  }
+
+  @PluginMethod public void notifications(PluginCall call) {
+    String enabled = android.provider.Settings.Secure.getString(getContext().getContentResolver(), "enabled_notification_listeners");
+    boolean granted = enabled != null && enabled.contains(getContext().getPackageName());
+    JSObject out = new JSObject(); out.put("granted", granted); out.put("notifications", NotificationService.snapshot()); call.resolve(out);
+  }
+
+  @PluginMethod public void permissions(PluginCall call) {
     java.util.List<String> p = new java.util.ArrayList<>();
     p.add(Manifest.permission.CAMERA);
     p.add(Manifest.permission.ACCESS_FINE_LOCATION);
