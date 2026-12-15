@@ -72,7 +72,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   /* drag up anywhere: the panel follows the finger */
   const down = (e: PE) => {
     moved.current = false;
-    if ((e.target as HTMLElement).tagName !== "INPUT") start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if ((e.target as HTMLElement).closest("[data-panel-handle]")) start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
   };
   const move = (e: PE) => {
     const s = start.current;
@@ -171,7 +171,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         onPointerCancel={up}
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); moved.current = false; } }}
       >
-        <div className="flex items-center gap-2">
+        <div data-panel-handle className="flex items-center gap-2">
           <div className="flex-1">
             <span className="text-[24px]">{fmtTime(now)}</span>
             <span className="ml-2 text-[13px] text-white/70">{fmtDate(now)}</span>
