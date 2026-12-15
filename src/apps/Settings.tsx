@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Native } from "../native";
 import {
   AppWindow,
   BatteryMedium,
