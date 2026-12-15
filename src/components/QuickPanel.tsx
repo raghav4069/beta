@@ -94,7 +94,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     setDy(0);
   };
 
-  const circle = (on: boolean) => `grid h-14 w-14 shrink-0 place-items-center rounded-[21px] ${on ? "bg-white text-neutral-900" : "bg-white/15"}`;
+  const circle = (on: boolean) => `oxygen-tile-icon grid h-12 w-12 shrink-0 place-items-center rounded-full ${on ? "is-active" : "is-inactive"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
     <div className="oxygen-slider-card flex min-h-[68px] items-center gap-4 rounded-[26px] px-4 py-3">
       {icon}
@@ -108,7 +108,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
       <div className="oxygen-connect-grid grid grid-cols-2 gap-3">
         {([["Wi-Fi", Wifi, "WIFI_SETTINGS"], ["Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS"]] as const).map(([label, Icon, name]) => (
           <button key={name} onClick={() => run(Native.panel({ name }))} className="oxygen-connect-tile glass press flex min-h-[78px] items-center gap-3 rounded-[25px] p-3 text-[14px] font-medium">
-            <span className={circle(name !== "WIFI_SETTINGS" || live.wifi !== false)}><Icon size={22} /></span>{label}
+            <span className={circle(name === "WIFI_SETTINGS" ? live.wifi !== false : true)}><Icon size={22} /></span><span className="text-left leading-tight">{label}</span>
           </button>
         ))}
       </div>
@@ -135,7 +135,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               run(Native.torch({ on: !q.flash }));
               setQuick({ flash: !q.flash });
             }}
-            className="oxygen-toggle-tile press flex min-h-[78px] flex-row items-center gap-3 rounded-[23px] px-3 py-3 text-left text-[12px] font-medium"
+            className="oxygen-toggle-tile press flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-[21px] px-1.5 py-2 text-center text-[11px] font-medium"
             style={{ transform: `scale(${(tileSizes[id] ?? 100)/100})`, opacity: dragging===id ? .45 : 1 }}
           >
             <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <span className="text-[17px]">⠿</span> : <Icon size={20} />}</span>
@@ -176,9 +176,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); moved.current = false; } }}
       >
         <div data-panel-handle className="flex items-center gap-2">
-          <div className="flex-1">
-            <span className="text-[24px]">{fmtTime(now)}</span>
-            <span className="ml-2 text-[13px] text-white/70">{fmtDate(now)}</span>
+          <div className="flex-1 leading-none">
+            <div className="text-[29px] font-semibold tracking-tight">{fmtTime(now)}</div>
+            <div className="mt-2 text-[12px] text-white/65">{fmtDate(now)}</div>
           </div>
           <button onClick={() => setEdit(!edit)} aria-label="Edit panel" className="glass-soft grid h-10 min-w-10 place-items-center rounded-full px-3 text-[13px]">{edit ? "Done" : <Pencil size={18} />}</button>
           <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-10 w-10 place-items-center rounded-full"><Settings size={18} /></button>
@@ -186,7 +186,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
         <div className="min-h-0 flex-1 overflow-hidden">
           {mode === "control" && <section className="no-scrollbar h-full min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
-            <div className="mb-2 flex items-center justify-between"><span className="text-[12px] font-semibold tracking-wide opacity-70">Control centre</span><span className="text-[11px] opacity-55">Oxygen style</span></div>
+            <div className="mb-3 flex items-center justify-between"><span className="text-[12px] font-semibold tracking-wide opacity-70">Quick Settings</span><span className="text-[11px] opacity-55">OxygenOS 16</span></div>
             {shown.map((id) => (
               <div key={id} data-section-id={id} draggable={edit}
                 onDragStart={() => setDragging(id)}
@@ -210,7 +210,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             {!notificationReady && !notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Checking notification access…</div>}
             {notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Notification access is not available yet.</div>}
             {notificationReady && notifications.length===0 && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">No recent notifications.</div>}
-            {notifications.map(n=><div key={n.id} className="mb-2 rounded-2xl bg-white/[0.08] p-3"><div className="truncate text-[10px] text-white/50">{n.app.split(".").pop()}</div><div className="mt-1 text-[12px] font-semibold leading-snug">{n.title || "Notification"}</div>{n.text && <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70">{n.text}</div>}</div>)}
+            {notifications.map(n=><div key={n.id} className="oxygen-notification-card mb-2 rounded-[22px] p-3"><div className="truncate text-[10px] text-white/50">{n.app.split(".").pop()}</div><div className="mt-1 text-[12px] font-semibold leading-snug">{n.title || "Notification"}</div>{n.text && <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70">{n.text}</div>}</div>)}
             <button onClick={() => void Native.notificationAccess().catch(()=>setNotificationError(true))} className="glass-soft mt-2 w-full rounded-2xl px-2 py-3 text-[11px]">Enable notification access</button>
             <button onClick={() => void Native.panel({name:"NOTIFICATION_SETTINGS"})} className="mt-2 w-full rounded-2xl bg-white/[0.06] px-2 py-2 text-[11px] text-white/60">Notification settings</button>
           </section>}
