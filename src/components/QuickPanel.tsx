@@ -21,8 +21,8 @@ const SECTIONS = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t
 const KEY = "panel-layout";
 const ORDER85 = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t) => t[0]), "media"];
 const read = (): string[] => {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return v.flatMap((x) => x === "connect" ? ["wifi", "bluetooth"] : x === "toggles" ? TOGGLES.map((t) => t[0]) : [x]).filter((x) => SECTIONS.includes(x)); } catch { /* first run */ }
-  return [...SECTIONS, ...TOGGLES.map((t) => t[0])];
+  try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return [...new Set(v.flatMap((x) => x === "connect" ? ["wifi", "bluetooth"] : x === "toggles" ? TOGGLES.map((t) => t[0]) : [x]).filter((x) => SECTIONS.includes(x)))]; } catch { /* first run */ }
+  return [...SECTIONS];
 };
 const run = (p: Promise<unknown>) => void p.catch(() => {});
 
@@ -132,7 +132,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const shown = items.filter((x) => SECTIONS.includes(x));
   const customised = localStorage.getItem(KEY) !== null;
   if (is85 && !customised) shown.sort((a, b) => ORDER85.indexOf(a) - ORDER85.indexOf(b));
-  const hidden = [...SECTIONS, ...TOGGLES.map((t) => t[0])].filter((x) => !items.includes(x));
+  const hidden = SECTIONS.filter((x) => !items.includes(x));
 
   return (
     <div className="absolute inset-0 z-50" style={{ visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
@@ -157,10 +157,27 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
           </div>
           <div className="no-scrollbar min-h-0 flex-1 grid grid-cols-2 content-start gap-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
             {shown.map((id, i) => (
-              <div key={id} className="relative">
+              <div
+                key={id}
+                className="relative min-w-0"
+                style={{ zoom: (sizes[id] ?? 100) / 100, gridColumn: ["brightness", "volume", "media"].includes(id) ? "1 / -1" : undefined }}
+                draggable={edit}
+                onDragStart={() => { dragged.current = id; }}
+                onDragOver={(e) => { if (edit) e.preventDefault(); }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const from = dragged.current;
+                  dragged.current = null;
+                  if (!from || from === id) return;
+                  const v = [...items];
+                  const a = v.indexOf(from), b = v.indexOf(id);
+                  if (a >= 0 && b >= 0) { v.splice(a, 1); v.splice(b, 0, from); save(v); }
+                }}
+              >
                 {section[id]}
                 {edit && (
-                  <div className="absolute -top-2 right-0 z-10 flex gap-1">
+                  <div className="absolute -top-2 right-0 z-10 flex items-center gap-1 rounded-xl bg-black/65 p-1">
+                    <input aria-label={`Size ${id}`} type="range" min="70" max="130" step="5" value={sizes[id] ?? 100} onChange={(e) => saveSize(id, Number(e.target.value))} className="w-16" />
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
                     {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}
                     <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
