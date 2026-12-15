@@ -39,6 +39,7 @@ export interface Settings {
   mode: "light" | "dark";
   phoneName: string;
   wallpaper: string;
+  customWallpaper: string | null;
   accent: string;
   blur: number;
   tint: number;
@@ -108,6 +109,7 @@ export const defaultState = (): State => ({
     mode: "dark",
     phoneName: "Raghav’s phone",
     wallpaper: "bear",
+    customWallpaper: null,
     accent: "blue",
     blur: 24,
     tint: 0.38,
