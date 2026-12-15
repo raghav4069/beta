@@ -65,6 +65,24 @@ public class Launcher extends Plugin {
     return (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
   }
 
+  @PluginMethod public void brightness(PluginCall call) {
+    try {
+      Context c = getContext();
+      if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.System.canWrite(c)) {
+        Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
+        getActivity().startActivity(i);
+        call.reject("Allow HyperOS Beta to modify system settings to control brightness");
+        return;
+      }
+      float level = Math.max(0.05f, Math.min(1.0f, call.getFloat("level", 0.5f)));
+      android.provider.Settings.System.putInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, Math.round(level * 255));
+      android.view.WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+      lp.screenBrightness = level;
+      getActivity().getWindow().setAttributes(lp);
+      call.resolve();
+    } catch (Exception e) { call.reject(e.getMessage()); }
+  }
+
   @PluginMethod public void volume(PluginCall call) {
     int max = audio().getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
     audio().setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(call.getFloat("level", 0.5f) * max), 0);
