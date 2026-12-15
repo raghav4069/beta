@@ -126,7 +126,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
             onDragEnd={() => setDragging(null)}
             aria-label={label}
             onClick={() => {
-              if (edit) return save(items.filter((x) => x !== id));
+              if (edit) return;
               if (name) return run(Native.panel({ name }));
               run(Native.torch({ on: !q.flash }));
               setQuick({ flash: !q.flash });
@@ -184,7 +184,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
           <section className="no-scrollbar min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Control centre</div>
             {shown.map((id) => (
-              <div key={id} className="mb-3">
+              <div key={id} className="mb-3 mx-auto transition-all duration-200" style={{width:`${sizes[id]?.w??100}%`,minHeight:`${sizes[id]?.h??100}px`}}>
                 {section[id]}
                 {edit && <div className="mt-2 flex items-center justify-center gap-2"><span className="rounded-full bg-white/15 px-2 py-1 text-[15px]">⠿</span><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => setSelectedSize(selectedSize===id?null:id)}>Edit</button><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => save(items.filter(x=>x!==id))}>Delete</button></div>}
                 {edit && selectedSize===id && <div className="glass-soft mt-2 rounded-2xl p-2"><label className="block text-[11px]">Width <input className="w-full" type="range" min="45" max="100" value={sizes[id]?.w??100} onChange={e=>resizeItem(id,{w:+e.target.value})}/></label><label className="block text-[11px]">Height <input className="w-full" type="range" min="80" max="260" value={sizes[id]?.h??100} onChange={e=>resizeItem(id,{h:+e.target.value})}/></label></div>}
