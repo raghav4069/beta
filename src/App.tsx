@@ -40,11 +40,12 @@ export default function App() {
     const r = document.documentElement.style;
     document.documentElement.dataset.theme = s.settings.theme;
     document.documentElement.toggleAttribute("data-low", s.settings.lowEnd);
+    document.documentElement.toggleAttribute("data-game", s.settings.gameMode);
     document.documentElement.dataset.mode = s.settings.mode;
     r.setProperty("--blur", `${s.settings.blur}px`);
     r.setProperty("--tint", String(s.settings.tint));
     r.setProperty("--accent", ACCENTS.find((a) => a.id === s.settings.accent)?.color ?? "#3e91ff");
-  }, [s.settings.mode, s.settings.theme, s.settings.lowEnd, s.settings.blur, s.settings.tint, s.settings.accent]);
+  }, [s.settings.mode, s.settings.theme, s.settings.lowEnd, s.settings.gameMode, s.settings.blur, s.settings.tint, s.settings.accent]);
 
   const wp = getWallpaper(s.settings.wallpaper);
 
