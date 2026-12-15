@@ -558,3 +558,56 @@ textarea {
 [data-mode="light"] .oxygen-slider-icon,[data-mode="light"] .oxygen-slider-percent { color:#1b3150;background:rgba(255,255,255,.72);border-color:rgba(48,81,130,.22); }
 [data-mode="light"] .oxygen-round-icon.is-active { color:#fff;background:linear-gradient(145deg,#438fff,#1767df); }
 [data-mode="light"] .oxygen-round-icon.is-inactive { color:#34445e;background:rgba(85,117,165,.10);border-color:rgba(48,81,130,.12); }
+
+
+/* Quick panel glass polish and user-selected control accent */
+.oxygen-panel { 
+  background:
+    radial-gradient(100% 48% at 8% 0%,rgba(105,165,255,.23),transparent 66%),
+    radial-gradient(75% 55% at 100% 40%,rgba(100,145,220,.12),transparent 70%),
+    linear-gradient(145deg,rgba(35,43,59,.78),rgba(13,18,29,.84)) !important;
+  -webkit-backdrop-filter:blur(32px) saturate(1.85) !important;
+  backdrop-filter:blur(32px) saturate(1.85) !important;
+}
+.oxygen-wide-tile,.oxygen-media-feature,.oxygen-small-grid,.oxygen-expanded-controls,.oxygen-expanded-tile {
+  -webkit-backdrop-filter:blur(18px) saturate(1.65);
+  backdrop-filter:blur(18px) saturate(1.65);
+}
+.oxygen-wide-tile,.oxygen-media-feature,.oxygen-expanded-tile {
+  background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+  border-color:rgba(226,238,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.15);
+}
+.oxygen-small-grid {
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+  border:1px solid rgba(235,244,255,.17);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.10);
+}
+.oxygen-small-toggle .oxygen-round-icon {
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.075));
+  border-color:rgba(240,247,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 14px rgba(0,0,0,.12);
+}
+.oxygen-round-icon.is-active {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--quick-accent,#398cff) 78%,white),var(--quick-accent,#398cff)) !important;
+  border-color:color-mix(in srgb,var(--quick-accent,#398cff) 65%,white) !important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--quick-accent,#398cff) 40%,transparent),0 0 20px color-mix(in srgb,var(--quick-accent,#398cff) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5) !important;
+}
+.oxygen-vertical-slider { min-height:250px; padding:12px 4px 10px; gap:10px; }
+.oxygen-vertical-range-wrap { min-height:155px; }
+.oxygen-vertical-range { width:166px; height:32px; background:linear-gradient(to right,var(--quick-accent,#398cff) var(--fill),rgba(255,255,255,.22) var(--fill)); }
+.oxygen-vertical-range::-webkit-slider-thumb { width:28px;height:28px; }
+.oxygen-vertical-range::-moz-range-thumb { width:28px;height:28px; }
+.oxygen-slider-icon { color:var(--quick-accent,#398cff); width:42px;height:42px; }
+.oxygen-slider-percent { min-width:58px;padding:7px 9px;font-size:11px;border-color:rgba(230,240,255,.30); }
+.oxygen-tile-wrap { position:relative;min-width:0; }
+.oxygen-tile-actions { display:flex;gap:5px;justify-content:center;margin-top:4px; }
+.oxygen-tile-actions button { flex:1;min-width:0;padding:6px 5px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);font-size:10px;white-space:nowrap; }
+.oxygen-tile-actions button:active { transform:scale(.96); }
+[data-mode="light"] .oxygen-panel {
+  background:radial-gradient(100% 45% at 10% 0%,rgba(105,165,255,.22),transparent 68%),linear-gradient(145deg,rgba(239,246,255,.82),rgba(217,230,248,.82)) !important;
+}
+[data-mode="light"] .oxygen-small-grid { background:rgba(255,255,255,.55);border-color:rgba(48,81,130,.16); }
+[data-mode="light"] .oxygen-small-toggle .oxygen-round-icon { background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(215,228,247,.8));border-color:rgba(48,81,130,.16); }
+[data-mode="light"] .oxygen-tile-actions button { color:#20324c;background:rgba(255,255,255,.72);border-color:rgba(48,81,130,.14); }
+@media (max-height:700px) { .oxygen-vertical-slider { min-height:220px; } .oxygen-vertical-range-wrap { min-height:125px; } }
