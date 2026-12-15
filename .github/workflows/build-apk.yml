@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: HyperOS-Beta-J8-apk
-          path: OneUI-Glass-v3.apk
+          path: HyperOS-Beta-J8.apk
 
       # 2) permanent link under the repo's Releases page
       - name: Publish Release
@@ -67,5 +67,5 @@ jobs:
           body: |
             Debug APK of the HyperOS-inspired launcher beta.
             Install it, then press Home and choose **HyperOS Beta** as your default home app.
-          files: OneUI-Glass-v3.apk
+          files: HyperOS-Beta-J8.apk
           make_latest: true
