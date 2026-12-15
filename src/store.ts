@@ -30,6 +30,9 @@ export type Theme = "iphone" | "oneui" | "classic" | "oneui85";
 export interface Settings {
   theme: Theme;
   lowEnd: boolean;
+  gameMode: boolean;
+  drawerWidth: number;
+  drawerHeight: number;
   mode: "light" | "dark";
   phoneName: string;
   wallpaper: string;
@@ -93,6 +96,9 @@ export const defaultState = (): State => ({
   settings: {
     theme: "oneui",
     lowEnd: true,
+    gameMode: false,
+    drawerWidth: 100,
+    drawerHeight: 96,
     mode: "dark",
     phoneName: "Raghav’s phone",
     wallpaper: "bear",
