@@ -25,7 +25,7 @@ export type HomeItem = { k: string; t: "app"; id: string } | { k: string; t: "wi
 export type DrawerLayout = "vertical" | "horizontal" | "scroll";
 export const DRAWER_LAYOUTS: DrawerLayout[] = ["vertical", "horizontal", "scroll"];
 
-export type Theme = "iphone" | "oneui" | "classic" | "oneui85";
+export type Theme = "iphone" | "oneui" | "classic" | "oneui85" | "hyperos";
 
 export interface Settings {
   theme: Theme;
@@ -91,7 +91,7 @@ export const defaultState = (): State => ({
   note: "Tap to edit this note\n\nLong-press & drag me around!",
   dismissed: [],
   settings: {
-    theme: "oneui",
+    theme: "hyperos",
     lowEnd: true,
     mode: "dark",
     phoneName: "Raghav’s phone",
