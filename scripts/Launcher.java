@@ -90,6 +90,22 @@ public class Launcher extends Plugin {
     call.resolve(o);
   }
 
+
+  @PluginMethod public void notifications(PluginCall call) {
+    JSArray out = new JSArray();
+    for (JSObject item : NotificationListener.snapshot()) out.put(item);
+    JSObject result = new JSObject();
+    result.put("notifications", out);
+    call.resolve(result);
+  }
+
+  @PluginMethod public void notificationAccess(PluginCall call) {
+    try {
+      getActivity().startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+      call.resolve();
+    } catch (Exception e) { call.reject(e.getMessage()); }
+  }
+
   @PluginMethod public void keepAlive(PluginCall call) {
     try {
       android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
