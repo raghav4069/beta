@@ -31,7 +31,8 @@ export function ContextMenuLayer({ onOpen, onInfo, onLockRequest, getPage, toast
   const items: { icon: ReactNode; label: string; danger?: boolean; run: () => void }[] = [];
   const resizeWidget = (axis: "cols" | "rows", delta: number) => {
     const key = m.key;
-    let current = { cols: 2, rows: 2 };
+    const widgetType = (Object.keys(WIDGET_META) as WidgetType[]).find((type) => WIDGET_META[type].label === m.label);
+    let current = { cols: widgetType && WIDGET_META[widgetType].full ? s.settings.cols : 2, rows: widgetType ? WIDGET_META[widgetType].rows : 2 };
     try { current = { ...current, ...(JSON.parse(localStorage.getItem("home-widget-sizes") || "{}")[key] || {}) }; } catch { /* use defaults */ }
     const next = {
       cols: Math.max(1, Math.min(s.settings.cols, current.cols + (axis === "cols" ? delta : 0))),
