@@ -77,7 +77,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
     setDy(0);
   };
 
-  const circle = (on: boolean) => `grid h-10 w-10 shrink-0 place-items-center rounded-full ${on ? "hyperos-toggle-on" : "bg-white/15 text-white"}`;
+  const circle = (on: boolean) => `grid h-10 w-10 shrink-0 place-items-center rounded-full ${on ? "hyperos-toggle-on bg-white text-neutral-900" : "bg-white/15 text-white"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
     <div className="glass flex items-center gap-2 rounded-[18px] px-2.5 py-2">
       {icon}
@@ -91,7 +91,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         {([[ "Wi-Fi", Wifi, "WIFI_SETTINGS" ], [ "Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS" ]] as const).map(([label, Icon, name]) => {
           const active = name === "WIFI_SETTINGS" ? live.wifi !== false : true;
           return (
-            <button key={name} onClick={() => run(Native.panel({ name }))} className={`hyperos-connect-tile ${active ? "" : "inactive"} press flex min-w-0 flex-col items-start gap-2 rounded-[20px] p-2.5 text-left text-[11px]`}>
+            <button key={name} onClick={() => run(Native.panel({ name }))} className={`glass hyperos-connect-tile ${active ? "" : "inactive"} press flex min-w-0 flex-col items-start gap-2 rounded-[20px] p-2.5 text-left text-[11px]`}>
               <span className={circle(active)}><Icon size={19} /></span>
               <span className="font-medium">{label}</span>
               <span className="truncate text-[9px] text-white/65">{active ? "On" : "Off"}</span>
