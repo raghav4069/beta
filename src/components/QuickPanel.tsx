@@ -193,7 +193,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 key={id}
                 data-tile-id={id}
                 className="relative min-w-0 min-h-0"
-                style={{ gridColumn: id === "media" ? "span 2" : ["brightness", "volume", "wifi", "sound"].includes(id) ? "span 1" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
+                style={{ gridColumn: id === "media" ? "span 2" : ["brightness", "volume"].includes(id) ? "span 1" : ["wifi", "sound"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
                   if ((e.target as HTMLElement).tagName === "INPUT") return;
