@@ -47,7 +47,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for attempt in 1 2 3 4; do
+  ./gradlew assembleDebug --no-daemon --refresh-dependencies && exit 0
+  echo "Gradle build failed (attempt $attempt); waiting before retry..."
+  sleep 30
+done
+exit 1
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk OneUI8-Launcher-v0.1.apk
@@ -56,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: OneUI8-Launcher-v0.1-apk
-          path: OneUI-Glass-v3.apk
+          path: OneUI8-Launcher-v0.1.apk
 
       # 2) permanent link under the repo's Releases page
       - name: Publish Release
@@ -67,5 +72,5 @@ jobs:
           body: |
             Debug APK of the One UI 8-inspired launcher build for Android 10 and newer.
             Install it, then press Home and choose **One UI 8 Launcher** as your default home app.
-          files: OneUI-Glass-v3.apk
+          files: OneUI8-Launcher-v0.1.apk
           make_latest: true
