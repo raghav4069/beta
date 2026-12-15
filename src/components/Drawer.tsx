@@ -123,6 +123,10 @@ export function Drawer({ open, focusToken, onClose, onOpenApp }: Props) {
           transform: open ? "translateY(0)" : "translateY(104%)",
           transition: "transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1), visibility 0s linear " + (open ? "0s" : "0.4s"),
           visibility: open ? "visible" : "hidden",
+          width: `${settings.drawerWidth}%`,
+          height: `${settings.drawerHeight}%`,
+          left: `${(100-settings.drawerWidth)/2}%`,
+          right: "auto",
         }}
         aria-hidden={!open}
       >
