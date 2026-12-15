@@ -359,7 +359,7 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
           <Group title="Feedback">
             <Row title="Haptic feedback" sub="Vibrate on long-press (where supported)" right={<Toggle on={st.vibrate} onChange={(v) => set({ vibrate: v })} />} />
           </Group>
-          <div className="px-3 text-[12.5px] leading-relaxed text-white/50">Swipe down on the home screen or the status bar to open the glass quick panel.</div>
+          <div className="px-3 text-[12.5px] leading-relaxed text-white/50">Swipe down on the left half for the full-screen Control Center, or the right half for full-screen notifications. In Control Center, tap the pencil to resize, reorder, remove, or restore tiles.</div>
         </>
       );
 
