@@ -3,7 +3,7 @@ name: Build Android APK
 # Runs on every push to main, and whenever you press "Run workflow" in the Actions tab.
 on:
   push:
-    branches: [main]
+    branches: [main, hyperos-beta]
   workflow_dispatch:
 
 # needed so the workflow can publish a Release that contains the APK download link
@@ -50,12 +50,12 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk OneUI-Glass-v3.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk HyperOS-Beta-J8.apk
 
       # 1) downloadable from the run page (Actions -> the run -> Artifacts)
       - uses: actions/upload-artifact@v4
         with:
-          name: OneUI-Glass-v3-apk
+          name: HyperOS-Beta-J8-apk
           path: OneUI-Glass-v3.apk
 
       # 2) permanent link under the repo's Releases page
@@ -63,9 +63,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.${{ github.run_number }}
-          name: One UI Glass v3 · build ${{ github.run_number }}
+          name: HyperOS-inspired Beta · build ${{ github.run_number }}
           body: |
-            Debug APK of the One UI Glass launcher.
-            Install it, then press Home and choose **One UI Glass** as your default home app.
+            Debug APK of the HyperOS-inspired launcher beta.
+            Install it, then press Home and choose **HyperOS Beta** as your default home app.
           files: OneUI-Glass-v3.apk
           make_latest: true
