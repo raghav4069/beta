@@ -4,7 +4,7 @@ import { Native } from "../native";
 import { setQuick, useStore } from "../store";
 import { fmtDate, fmtTime, useNow } from "../hooks";
 
-interface Props { open: boolean; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
+interface Props { open: boolean; mode: "control" | "notifications"; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
 
 const TOGGLES: [string, string, typeof Wifi, string?][] = [
   ["flash", "Torch", Flashlight],
@@ -25,7 +25,7 @@ const read = (): string[] => {
 };
 const run = (p: Promise<unknown>) => void p.catch(() => {});
 
-export function QuickPanel({ open, onClose, onSettings }: Props) {
+export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const { quick: q, settings } = useStore();
   const is85 = settings.theme === "oneui85";
   const now = useNow(1000);
@@ -166,7 +166,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   return (
     <div className="absolute z-50" style={{ width:`${settings.panelWidth}%`, height:`${settings.panelHeight}%`, left:`${(100-settings.panelWidth)/2}%`, top:`${settings.panelTop}%`, visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
       <div
-        className="glass-strong no-scrollbar absolute inset-0 flex touch-none flex-col gap-3 px-4 pb-10 pt-11"
+        className="glass-strong no-scrollbar absolute inset-0 flex flex-col gap-3 overflow-hidden px-4 pb-6 pt-11"
         style={{ transform: open ? `translateY(${dy}px)` : "translateY(-100%)", transition: dy ? "none" : "transform 0.25s ease-out" }}
         onPointerDown={down}
         onPointerMove={move}
@@ -184,10 +184,10 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
-          <section className="no-scrollbar min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
+          <section className="no-scrollbar h-full min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Control centre</div>
             {shown.map((id) => (
-              <div key={id} data-section-id={id} draggable={edit} onDragStart={() => setDragging(id)} onDragOver={(e) => {if(edit)e.preventDefault();}} onDrop={(e) => {e.preventDefault();if(!edit||!dragging||dragging===id)return;const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(id);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}setDragging(null);}} onTouchStart={() => {if(edit)setDragging(id);}} onTouchEnd={(e) => {if(!edit||!dragging)return;const t=e.changedTouches[0];const dest=(document.elementFromPoint(t.clientX,t.clientY)?.closest("[data-section-id]") as HTMLElement|null)?.dataset.sectionId;if(dest&&dest!==dragging){const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(dest);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}}setDragging(null);}} onContextMenu={(e)=>{e.preventDefault();setEdit(true);setSelectedSize(id);}} className="mb-3 mx-auto transition-all duration-200" style={{width:`${sizes[id]?.w??100}%`,minHeight:`${sizes[id]?.h??100}px`,opacity:dragging===id ? 0.5 : 1}}>
+              <div key={id} data-section-id={id} draggable={edit} onDragStart={() => setDragging(id)} onDragOver={(e) => {if(edit)e.preventDefault();}} onDrop={(e) => {e.preventDefault();if(!edit||!dragging||dragging===id)return;const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(id);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}setDragging(null);}} onTouchStart={() => {if(edit)setDragging(id);}} onTouchEnd={(e) => {if(!edit||!dragging)return;const t=e.changedTouches[0];const dest=(document.elementFromPoint(t.clientX,t.clientY)?.closest("[data-section-id]") as HTMLElement|null)?.dataset.sectionId;if(dest&&dest!==dragging){const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(dest);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}}setDragging(null);}} onTouchStart={()=>{ if(!edit) { const timer=window.setTimeout(()=>{setEdit(true);setSelectedSize(id);},550); (window as any).__panelLongPress=timer; } }} onTouchEnd={()=>{window.clearTimeout((window as any).__panelLongPress);}} onTouchMove={()=>{window.clearTimeout((window as any).__panelLongPress);}} onContextMenu={(e)=>{e.preventDefault();setEdit(true);setSelectedSize(id);}} className="mb-3 mx-auto transition-all duration-200" style={{width:`${sizes[id]?.w??100}%`,minHeight:`${sizes[id]?.h??100}px`,opacity:dragging===id ? 0.5 : 1}}>
                 {section[id]}
                 {edit && <div className="mt-2 flex items-center justify-center gap-2"><span className="rounded-full bg-white/15 px-2 py-1 text-[15px]">⠿</span><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => setSelectedSize(selectedSize===id?null:id)}>Edit</button><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => save(items.filter(x=>x!==id))}>Delete</button></div>}
                 {edit && selectedSize===id && <div className="glass-soft mt-2 rounded-2xl p-2"><label className="block text-[11px]">Width <input className="w-full" type="range" min="45" max="100" value={sizes[id]?.w??100} onChange={e=>resizeItem(id,{w:+e.target.value})}/></label><label className="block text-[11px]">Height <input className="w-full" type="range" min="80" max="260" value={sizes[id]?.h??100} onChange={e=>resizeItem(id,{h:+e.target.value})}/></label></div>}
@@ -211,7 +211,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
             ))}
           </div>
         )}
-        {edit && <button onClick={() => { setEdit(false); setSelectedSize(null); }} className="glass-soft mx-auto rounded-full px-10 py-2 text-[13px]">Done</button>}
+        {edit && mode === "control" && <button onClick={() => { setEdit(false); setSelectedSize(null); }} className="glass-soft mx-auto rounded-full px-10 py-2 text-[13px]">Done</button>}
         <div className="mx-auto mt-auto h-1 w-10 rounded-full bg-white/50" />
       </div>
     </div>
