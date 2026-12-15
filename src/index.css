@@ -611,3 +611,26 @@ textarea {
 [data-mode="light"] .oxygen-small-toggle .oxygen-round-icon { background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(215,228,247,.8));border-color:rgba(48,81,130,.16); }
 [data-mode="light"] .oxygen-tile-actions button { color:#20324c;background:rgba(255,255,255,.72);border-color:rgba(48,81,130,.14); }
 @media (max-height:700px) { .oxygen-vertical-slider { min-height:220px; } .oxygen-vertical-range-wrap { min-height:125px; } }
+
+
+/* Layout corrections: media slightly narrower, sliders slightly wider, tray below sliders */
+.oxygen-feature-row { min-height:232px; grid-template-columns:minmax(0, .95fr) 94px; align-items:stretch; gap:9px; }
+.oxygen-media-feature { min-width:0; padding:13px; }
+.oxygen-slider-pair { min-width:0; width:94px; gap:6px; }
+.oxygen-vertical-slider { min-width:0; min-height:232px; padding:12px 3px 10px; }
+.oxygen-vertical-range-wrap { min-height:148px; }
+.oxygen-vertical-range { width:148px; }
+.oxygen-control-layout { gap:15px; }
+.oxygen-small-grid { position:relative; clear:both; margin-top:2px; }
+.oxygen-tile-wrap { min-width:0; width:100%; }
+.oxygen-tile-actions { display:flex; flex-wrap:wrap; width:100%; gap:4px; }
+.oxygen-tile-actions button { flex:1 1 28%; min-width:0; max-width:100%; padding:6px 3px; white-space:normal; overflow-wrap:anywhere; line-height:1.1; font-size:9px; }
+.oxygen-position-dock { position:sticky; bottom:0; z-index:8; margin:12px 0 4px; padding:12px; border-radius:22px; background:rgba(20,27,40,.92); border:1px solid rgba(230,240,255,.2); backdrop-filter:blur(22px); box-shadow:0 -8px 24px rgba(0,0,0,.25); }
+.oxygen-position-arrows { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,38px); justify-content:center; gap:5px; margin:9px auto; }
+.oxygen-position-arrows button { border-radius:12px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.17); font-size:20px; }
+.oxygen-position-arrows button:first-child { grid-column:2;grid-row:1; }
+.oxygen-position-arrows button:nth-child(2) { grid-column:1;grid-row:2; }
+.oxygen-position-arrows button:nth-child(3) { grid-column:2;grid-row:2; }
+.oxygen-position-arrows button:nth-child(4) { grid-column:3;grid-row:2; }
+.oxygen-position-done { display:block;width:100%;padding:9px;border-radius:999px;background:var(--quick-accent,#398cff);font-size:12px;font-weight:700; }
+@media(max-width:370px) { .oxygen-feature-row { grid-template-columns:minmax(0,1fr) 90px;gap:6px; } .oxygen-slider-pair{width:90px;} .oxygen-vertical-range{width:140px;} }
