@@ -401,3 +401,18 @@ textarea {
   [data-theme="oneui"] .dock-tray { height: 72px; }
   [data-theme="oneui"] .search-bar { min-height: 42px; }
 }
+
+
+/* Gaming Mode · low-end rendering profile: black surfaces, no blur, restrained motion */
+[data-low] { background: #000 !important; }
+[data-low] .drawer,
+[data-low] .glass-strong,
+[data-low] .toggle-card,
+[data-low] .settings-root,
+[data-low] [class*="notification"],
+[data-low] .quick-panel { background: #000 !important; }
+[data-low] .drawer { color: #fff; }
+[data-low] .glass, [data-low] .glass-soft { background: #080808 !important; }
+[data-low] .anim-page, [data-low] .anim-pop, [data-low] .anim-win-open, [data-low] .anim-win-close { animation-duration: 0.12s !important; }
+[data-low] *, [data-low] *::before, [data-low] *::after { transition-duration: 0.12s !important; }
+[data-low] .blur-3xl, [data-low] [style*="backdrop-filter"] { filter: none !important; }
