@@ -317,6 +317,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
 
       <QuickPanel
         open={panelOpen}
+        mode={panelMode}
         onClose={() => setPanelOpen(false)}
         onSettings={() => launch("settings")}
         onOpenApp={(id) => openApp(id)}
