@@ -4,6 +4,7 @@ import { APPS, APP_MAP, DEFAULT_ALPHA_ORDER, DEFAULT_DOCK, type AppDef } from ".
 export const Native = registerPlugin<{
   apps(): Promise<{ apps: { id: string; name: string; icon: string }[] }>;
   open(o: { id: string }): Promise<void>;
+  uninstall(o: { id: string }): Promise<void>;
   torch(o: { on: boolean }): Promise<void>;
   permissions(): Promise<void>;
   panel(o: { name: string }): Promise<void>;
