@@ -32,6 +32,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [notificationReady, setNotificationReady] = useState(false);
   const [notificationError, setNotificationError] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
+  // Two distinct upward swipes dismiss both panel modes.
   const swipeCount = useRef(0);
   const swipeReset = useRef<number | null>(null);
   const [actionMenu, setActionMenu] = useState<string | null>(null);
