@@ -678,7 +678,7 @@ textarea {
 }
 .oxygen-expanded-controls { margin-top: 12px; }
 .oxygen-small-grid { margin-top: 12px; }
-.oxygen-tile-wrap:has(.oxygen-tile-actions) { z-index: 20; }
+.oxygen-tile-wrap:focus-within { z-index: 20; }
 .oxygen-tile-actions {
   position: absolute !important;
   top: calc(100% + 5px);
