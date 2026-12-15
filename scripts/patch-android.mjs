@@ -91,7 +91,7 @@ public class NotificationListener extends NotificationListenerService {
     o.put("text", String.valueOf(e.getCharSequence(Notification.EXTRA_TEXT, "")));
     o.put("time", sbn.getPostTime());
     synchronized (ITEMS) {
-      ITEMS.removeIf(x -> sbn.getKey().equals(x.getString("id")));
+      ITEMS.removeIf(x -> sbn.getKey().equals(x.optString("id")));
       ITEMS.add(0, o);
       while (ITEMS.size() > 40) ITEMS.remove(ITEMS.size() - 1);
     }
