@@ -52,7 +52,7 @@ export default function App() {
   return (
     <div className="relative grid h-dvh w-full place-items-center overflow-hidden bg-[#07080c] sm:p-4">
       {/* desktop ambience */}
-      <div className="pointer-events-none absolute inset-0 hidden opacity-60 sm:block" style={{ background: wp.css, filter: "blur(80px) saturate(1.4)", transform: "scale(1.4)" }} />
+      <div className="pointer-events-none absolute inset-0 hidden opacity-60 sm:block" style={{ background: s.settings.customWallpaper ? `center / cover no-repeat url("${s.settings.customWallpaper}")` : wp.css, filter: "blur(80px) saturate(1.4)", transform: "scale(1.4)" }} />
       <div className="pointer-events-none absolute inset-0 hidden bg-black/50 sm:block" />
 
       <div className="relative h-full w-full sm:h-[min(852px,calc(100dvh-32px))] sm:min-h-[600px] sm:w-[392px] sm:rounded-[56px] sm:bg-[#14161c] sm:p-2 sm:shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.12)]">
@@ -269,7 +269,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
       {/* wallpaper */}
       <div
         className="absolute inset-0 transition-transform duration-300"
-        style={{ background: wp.css, transform: wpBlur ? "scale(1.08)" : "scale(1.0)", }}
+        style={s.settings.customWallpaper ? { backgroundImage:`url("${s.settings.customWallpaper}")`, backgroundSize:"cover", backgroundPosition:"center", transform: wpBlur ? "scale(1.08)" : "scale(1.0)" } : { background: wp.css, transform: wpBlur ? "scale(1.08)" : "scale(1.0)" }}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
 
