@@ -98,6 +98,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
       {edit && actionMenu===t.id && <div className="oxygen-tile-actions">
         <button onClick={()=>{setHidden(v=>[...v,t.id]);setActionMenu(null);}}>Remove</button>
         <button onClick={()=>{setExpanded(v=>v.includes(t.id)?v:[...v,t.id]);setActionMenu(null);}}>Move out</button>
+        <button onClick={()=>{setPositioning(t.id);setActionMenu(null);}}>Position</button>
       </div>}
     </div>
   );
