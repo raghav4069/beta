@@ -322,6 +322,10 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
               }
             />
           </Group>
+          <Group title="Size">
+            <Slider label="Drawer width" value={st.drawerWidth} min={70} max={100} onChange={(v) => set({ drawerWidth: v })} fmt={(v) => `${v}%`} />
+            <Slider label="Drawer height" value={st.drawerHeight} min={70} max={100} onChange={(v) => set({ drawerHeight: v })} fmt={(v) => `${v}%`} />
+          </Group>
           <Group title="Behaviour">
             <Row icon={<LayoutGrid size={17} />} title="Columns" sub={`${st.cols} per row (change in Home screen)`} onClick={() => go("homescreen")} />
           </Group>
@@ -335,6 +339,14 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
     case "navigation":
       return (
         <>
+          <Group title="Performance">
+            <Row title="Low-end mode" sub="Disable expensive blur effects" right={<Toggle on={st.lowEnd} onChange={(v) => set({ lowEnd: v })} />} />
+            <Row title="Gaming mode" sub="Black surfaces, no blur and shorter animations" right={<Toggle on={st.gameMode} onChange={(v) => set({ gameMode: v })} />} />
+          </Group>
+          <Group title="Android permissions">
+            <Row title="Accessibility settings" sub="Open Android accessibility settings" onClick={() => void Native.panel({ name: "ACCESSIBILITY_SETTINGS" })} />
+            <Row title="Notification access" sub="Allow this launcher to read notifications locally" onClick={() => void Native.notificationAccess()} />
+          </Group>
           <Group title="Feedback">
             <Row title="Haptic feedback" sub="Vibrate on long-press (where supported)" right={<Toggle on={st.vibrate} onChange={(v) => set({ vibrate: v })} />} />
           </Group>
