@@ -72,7 +72,8 @@ export function Home({ page, setPage, navPad, ctx, onOpenApp, onOpenDrawer, onOp
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const start = { x: e.clientX, y: e.clientY, t: performance.now() };
     const target = e.target as HTMLElement;
-    const onCell = !!target.closest("[data-key]");
+    if (target.closest("[data-key]") || target.closest("button, input, textarea, [data-nodrag]")) return;
+    const onCell = false;
     let axis: "x" | "y" | null = null;
     let longFired = false;
     const timer = window.setTimeout(() => {
