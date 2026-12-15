@@ -67,3 +67,52 @@ if (!y.includes("ACCESS_WIFI_STATE")) writeFileSync(manifestPath, y.replace("</m
 
 const z = readFileSync(manifestPath, "utf8");
 if (!z.includes("REQUEST_IGNORE_BATTERY")) writeFileSync(manifestPath, z.replace("</manifest>", `    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n</manifest>`));
+
+
+// Notification listener service (user must enable access explicitly in Android settings).
+const listenerPath = `${dir}/NotificationListener.java`;
+writeFileSync(listenerPath, `package com.raghav.oneuiglass;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import android.app.Notification;
+import android.os.Bundle;
+import com.getcapacitor.JSObject;
+import java.util.ArrayList;
+import java.util.List;
+public class NotificationListener extends NotificationListenerService {
+  private static final ArrayList<JSObject> ITEMS = new ArrayList<>();
+  @Override public void onNotificationPosted(StatusBarNotification sbn) {
+    Notification n = sbn.getNotification();
+    Bundle e = n.extras;
+    JSObject o = new JSObject();
+    o.put("id", sbn.getKey());
+    o.put("app", sbn.getPackageName());
+    o.put("title", String.valueOf(e.getCharSequence(Notification.EXTRA_TITLE, "")));
+    o.put("text", String.valueOf(e.getCharSequence(Notification.EXTRA_TEXT, "")));
+    o.put("time", sbn.getPostTime());
+    synchronized (ITEMS) {
+      ITEMS.removeIf(x -> sbn.getKey().equals(x.getString("id")));
+      ITEMS.add(0, o);
+      while (ITEMS.size() > 40) ITEMS.remove(ITEMS.size() - 1);
+    }
+  }
+  @Override public void onNotificationRemoved(StatusBarNotification sbn) {
+    synchronized (ITEMS) { ITEMS.removeIf(x -> sbn.getKey().equals(x.getString("id"))); }
+  }
+  public static List<JSObject> snapshot() {
+    synchronized (ITEMS) { return new ArrayList<>(ITEMS); }
+  }
+}
+`);
+let manifest = readFileSync(manifestPath, "utf8");
+if (!manifest.includes("NotificationListener")) {
+  manifest = manifest.replace("</application>", `    <service
+        android:name=".NotificationListener"
+        android:label="One UI Glass notification access"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+        android:exported="true">
+        <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+    </service>
+</application>`);
+  writeFileSync(manifestPath, manifest);
+}
