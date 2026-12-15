@@ -291,8 +291,8 @@ textarea {
 
 /* v3 performance: live blur only on large surfaces; small tiles use a painted glass look */
 .glass, .glass-strong {
-  -webkit-backdrop-filter: blur(min(var(--blur), 14px)) saturate(1.6);
-  backdrop-filter: blur(min(var(--blur), 14px)) saturate(1.6);
+  -webkit-backdrop-filter: blur(min(var(--blur), 10px)) saturate(1.3);
+  backdrop-filter: blur(min(var(--blur), 10px)) saturate(1.3);
 }
 .glass-soft { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -462,3 +462,9 @@ textarea {
   -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
   backdrop-filter: blur(14px) saturate(1.25) !important;
 }
+
+/* J8-friendly rendering: cap backdrop work and avoid expensive nested filters. */
+.quick-panel-shell { contain: layout paint; }
+.quick-panel-shell .glass { -webkit-backdrop-filter: blur(min(var(--blur), 8px)) saturate(1.2); backdrop-filter: blur(min(var(--blur), 8px)) saturate(1.2); }
+.quick-panel-shell .glass-soft { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.drawer-categories { display: none !important; }
