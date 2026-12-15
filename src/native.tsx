@@ -10,7 +10,7 @@ export const Native = registerPlugin<{
   volume(o: { level: number }): Promise<void>;
   media(o: { key: string }): Promise<void>;
   keepAlive(): Promise<void>;
-  status(): Promise<{ volume: number; wifi: boolean; airplane: boolean; location: boolean }>;
+  status(): Promise<{ volume: number; wifi: boolean; airplane: boolean; location: boolean }>;\n  notificationAccess(): Promise<void>;\n  notifications(): Promise<{ granted: boolean; notifications: { id: string; app: string; title: string; body: string; time: string; packageName: string }[] }>;
 }>("Launcher");
 
 type Raw = { id: string; name: string; icon: string };
