@@ -14,6 +14,8 @@ const SMALL: Toggle[] = [
   { id: "rotate", label: "Auto rotate", Icon: RotateCw, panel: "DISPLAY_SETTINGS" },
   { id: "saver", label: "Power saving", Icon: BatteryLow, panel: "BATTERY_SAVER_SETTINGS" },
   { id: "nfc", label: "NFC", Icon: Nfc, panel: "NFC_SETTINGS" },
+  { id: "sound", label: "Sound", Icon: Volume2, panel: "SOUND_SETTINGS" },
+  { id: "battery", label: "Battery", Icon: BatteryLow, panel: "BATTERY_SAVER_SETTINGS" },
 ];
 
 export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
@@ -124,8 +126,6 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onPointerDown={e=>{if(edit)tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};}} onPointerUp={e=>finishTileDrag(id,e,true)} onClick={()=>{if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>:null;})}</div></div>}
                 <div className="oxygen-small-grid">
                 {SMALL.filter(t=>!hidden.includes(t.id)&&!expanded.includes(t.id)).map(renderSmall)}
-                <button className="oxygen-small-toggle" onClick={()=>openPanel("SOUND_SETTINGS")}><span className={circle(false)}><Volume2 size={19}/></span><span>Sound</span></button>
-                <button className="oxygen-small-toggle" onClick={()=>openPanel("BATTERY_SAVER_SETTINGS")}><span className={circle(false)}><BatteryLow size={19}/></span><span>Battery</span></button>
               </div>
             </div>
             {edit && <div className="glass-soft mt-4 rounded-2xl p-3"><div className="mb-2 text-[12px] font-semibold">Hidden quick settings</div>{hidden.length===0?<div className="text-[11px] opacity-60">No hidden tiles</div>:hidden.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onClick={()=>setHidden(v=>v.filter(x=>x!==id))} className="mr-2 mb-2 rounded-full bg-white/10 px-3 py-2 text-[11px]">+ {t.label}</button>:null;})}</div>}
