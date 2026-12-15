@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Columns3, GalleryHorizontal, LayoutGrid, Search, X } from "lucide-react";
-import { APP_MAP, CATEGORIES } from "../data/apps";
+import { APP_MAP } from "../data/apps";
 import { cid, DRAWER_LAYOUTS, setSettings, useStore, type DrawerLayout } from "../store";
 import { AppCell } from "./AppCell";
 import { useDrag } from "../drag";
@@ -31,7 +31,6 @@ export function Drawer({ open, focusToken, onClose, onOpenApp }: Props) {
   const strip = layout === "scroll"; // free-flowing horizontal strip
   const [prog, setProg] = useState({ w: 1, l: 0 });
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("All");
   const [hPage, setHPage] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -39,13 +38,9 @@ export function Drawer({ open, focusToken, onClose, onOpenApp }: Props) {
 
   const ids = useMemo(() => {
     const visible = s.drawerOrder.filter((id) => APP_MAP[id] && !s.hidden.includes(id));
-    let list = visible;
-    if (category === "Recent") list = list.filter((id) => s.recents.includes(id));
-    else if (category !== "All") list = list.filter((id) => APP_MAP[id].cat === category);
     const q = query.trim().toLowerCase();
-    if (q) list = list.filter((id) => APP_MAP[id].name.toLowerCase().includes(q));
-    return list;
-  }, [s.drawerOrder, s.hidden, s.recents, query, category]);
+    return q ? visible.filter((id) => APP_MAP[id].name.toLowerCase().includes(q)) : visible;
+  }, [s.drawerOrder, s.hidden, query]);
 
   // focus search when requested from the home search pill
   useEffect(() => {
@@ -60,7 +55,6 @@ export function Drawer({ open, focusToken, onClose, onOpenApp }: Props) {
     if (open) return;
     const t = setTimeout(() => {
       setQuery("");
-      setCategory("All");
       setHPage(0);
       if (scroller.current) {
         scroller.current.scrollTop = 0;
@@ -165,13 +159,7 @@ export function Drawer({ open, focusToken, onClose, onOpenApp }: Props) {
               {layout === "vertical" ? <LayoutGrid size={20} /> : layout === "horizontal" ? <Columns3 size={20} /> : <GalleryHorizontal size={20} />}
             </button>
           </div>
-          <div className="drawer-categories no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 pt-1" style={{ touchAction: "pan-x" }}>
-            {CATEGORIES.map((name) => (
-              <button key={name} onClick={() => setCategory(name)} className="drawer-category shrink-0 rounded-full px-4 py-2 text-[12px] font-medium" style={category === name ? { background: "var(--accent)", color: "#fff", borderColor: "transparent" } : undefined}>
-                {name}
-              </button>
-            ))}
-          </div>
+
         </div>
 
         {/* app grid */}
