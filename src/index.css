@@ -370,3 +370,18 @@ textarea {
 
 /* app drawer blends into the wallpaper in every theme */
 :root .drawer.drawer.glass-strong { background: rgba(0, 0, 0, 0.22); box-shadow: none; border-radius: 0; top: 0; padding-top: 30px; }
+
+
+/* ---------- HyperOS-inspired beta theme (original styling, not Xiaomi system code) ---------- */
+:root[data-theme="hyperos"] { --icon-r: 29%; --icon-zoom: 1.06; --accent: #4b9cff; }
+[data-theme="hyperos"] :is(.glass, .glass-strong, .glass-soft) {
+  background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055) 52%, rgba(25,45,78,.24));
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 26px rgba(0,0,0,.18);
+}
+[data-theme="hyperos"] .dock-tray { border-radius: 30px; background: rgba(18,28,46,.38); }
+[data-theme="hyperos"] .search-bar { border-radius: 22px; background: rgba(20,32,52,.42); }
+[data-theme="hyperos"] .drawer.drawer.glass-strong { background: rgba(12,20,34,.76); }
+[data-theme="hyperos"] .settings-root { background: rgba(8,14,25,.94); }
+[data-theme="hyperos"] .settings-root :is(.glass,.glass-soft) { background: rgba(255,255,255,.075); }
+[data-low][data-theme="hyperos"] :is(.glass,.glass-strong,.glass-soft) { background: rgba(25,39,61,.94); }
