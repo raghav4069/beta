@@ -653,3 +653,68 @@ textarea {
 .oxygen-media-feature { width:98%; height:98%; min-height:0; align-self:center; justify-self:center; }
 [data-mode="light"] .oxygen-panel { background:rgba(242,247,255,.52) !important; -webkit-backdrop-filter:blur(44px) saturate(1.9) !important; backdrop-filter:blur(44px) saturate(1.9) !important; }
 [data-mode="light"] .oxygen-wide-tile,[data-mode="light"] .oxygen-media-feature,[data-mode="light"] .oxygen-small-grid,[data-mode="light"] .oxygen-expanded-controls,[data-mode="light"] .oxygen-expanded-tile,[data-mode="light"] .oxygen-vertical-slider { background:rgba(255,255,255,.42) !important; border-color:rgba(255,255,255,.65) !important; }
+
+
+/* Final layout and interaction fixes for the quick panel. */
+.oxygen-panel {
+  background: rgba(22, 29, 44, .38) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.9) brightness(1.08) !important;
+  backdrop-filter: blur(36px) saturate(1.9) brightness(1.08) !important;
+}
+.oxygen-media-feature {
+  width: 91% !important;
+  height: 91% !important;
+  min-height: 0 !important;
+  align-self: center !important;
+  justify-self: center !important;
+}
+.oxygen-feature-row { min-height: 232px; }
+.oxygen-expanded-controls,
+.oxygen-small-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
+}
+.oxygen-expanded-controls { margin-top: 12px; }
+.oxygen-small-grid { margin-top: 12px; }
+.oxygen-tile-wrap:has(.oxygen-tile-actions) { z-index: 20; }
+.oxygen-tile-actions {
+  position: absolute !important;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: grid !important;
+  grid-template-columns: 1fr;
+  width: min(156px, 68vw);
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 7px;
+  border: 1px solid rgba(235,244,255,.25);
+  border-radius: 14px;
+  background: rgba(19,27,42,.96);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.oxygen-tile-actions button {
+  width: 100%;
+  min-height: 30px;
+  padding: 7px 9px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  text-align: left;
+}
+[data-mode="light"] .oxygen-tile-actions {
+  color: #1b2b43;
+  background: rgba(246,250,255,.97);
+  border-color: rgba(48,81,130,.18);
+}
+[data-mode="light"] .oxygen-panel {
+  background: rgba(241,247,255,.42) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.8) !important;
+  backdrop-filter: blur(36px) saturate(1.8) !important;
+}
