@@ -282,8 +282,6 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
       <div
         className="absolute inset-0 transition-[transform,opacity] duration-300"
         style={{ transform: drawerOpen ? "scale(0.94)" : "scale(1)", opacity: drawerOpen ? 0 : 1 }}
-        onTouchStart={beginPanelGesture}
-        onTouchEnd={finishPanelGesture}
       >
         <Home
           page={page}
