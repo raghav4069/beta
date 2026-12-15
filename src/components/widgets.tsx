@@ -65,7 +65,7 @@ export function WidgetCell({
       data-key={k}
       data-cid={container}
       data-index={index}
-      className="noselect p-1.5"
+      className="noselect relative p-1.5"
       style={{
         gridColumn: `span ${Math.max(1, Math.min(cols, size.cols))}`,
         gridRow: `span ${Math.max(1, Math.min(4, size.rows))}`,
