@@ -385,3 +385,70 @@ textarea {
 [data-theme="hyperos"] .settings-root { background: rgba(8,14,25,.94); }
 [data-theme="hyperos"] .settings-root :is(.glass,.glass-soft) { background: rgba(255,255,255,.075); }
 [data-low][data-theme="hyperos"] :is(.glass,.glass-strong,.glass-soft) { background: rgba(25,39,61,.94); }
+
+/* ---------- HyperOS reference pass: wallpaper blur, neutral glass, blue active states ---------- */
+:root[data-theme="hyperos"] {
+  --hyperos-blue: #3488f5;
+  --hyperos-ink: rgba(20, 27, 39, .62);
+}
+[data-theme="hyperos"] .drawer.drawer.glass-strong {
+  top: 0;
+  padding-top: 30px;
+  background: rgba(29, 39, 55, .40);
+  -webkit-backdrop-filter: blur(26px) saturate(1.45) brightness(.92);
+  backdrop-filter: blur(26px) saturate(1.45) brightness(.92);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+}
+[data-theme="hyperos"][data-low] .drawer.drawer.glass-strong {
+  background: rgba(29, 39, 55, .48) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
+  backdrop-filter: blur(18px) saturate(1.35) !important;
+}
+[data-theme="hyperos"] .drawer-category {
+  color: rgba(255,255,255,.78);
+  background: rgba(229,237,249,.12);
+  border: 1px solid rgba(255,255,255,.10);
+}
+[data-theme="hyperos"] .dock-tray {
+  background: rgba(22, 30, 43, .36);
+  border: 1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+[data-theme="hyperos"] .search-bar {
+  background: rgba(27, 37, 52, .42);
+  border: 1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+[data-theme="hyperos"] .quick-panel-shell {
+  background: rgba(29, 38, 53, .58);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+}
+[data-theme="hyperos"] .quick-controls-pane {
+  background: linear-gradient(160deg, rgba(185,201,224,.10), rgba(14,22,34,.20));
+  border-color: rgba(255,255,255,.14);
+}
+[data-theme="hyperos"] .quick-notifications-pane {
+  background: linear-gradient(160deg, rgba(190,204,225,.08), rgba(13,20,31,.22));
+}
+[data-theme="hyperos"] .hyperos-connect-tile {
+  background: linear-gradient(145deg, var(--accent, #3488f5), #17345d);
+  border: 1px solid rgba(255,255,255,.20);
+  box-shadow: 0 7px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22);
+}
+[data-theme="hyperos"] .hyperos-connect-tile.inactive {
+  background: rgba(25,34,49,.52);
+  border-color: rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+[data-theme="hyperos"] .hyperos-toggle-on {
+  background: var(--accent, #3488f5) !important;
+  color: #fff !important;
+}
+[data-theme="hyperos"] .notification-empty {
+  background: rgba(224,233,246,.09);
+  border: 1px solid rgba(255,255,255,.11);
+}
