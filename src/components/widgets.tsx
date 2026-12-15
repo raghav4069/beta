@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Battery, BatteryCharging, Bell, ChevronRight, Cloud, CloudRain, CloudSun, Pause, Play, SkipBack, SkipForward, Sun } from "lucide-react";
 import { WIDGET_META, setNote, useStore, type WidgetType } from "../store";
 import { fmtDate, useBattery, useNow } from "../hooks";
@@ -31,6 +31,33 @@ export function WidgetCell({
   const meta = WIDGET_META[w];
   const readSize = () => { try { const all = JSON.parse(localStorage.getItem("home-widget-sizes") || "{}"); return all[k] ?? { cols: meta.full ? cols : 2, rows: meta.rows }; } catch { return { cols: meta.full ? cols : 2, rows: meta.rows }; } };
   const [size, setSize] = useState(readSize);
+  const resizeRef = useRef<{ x: number; y: number; cols: number; rows: number; unitW: number } | null>(null);
+  const applySize = (nextCols: number, nextRows: number) => {
+    const next = { cols: Math.max(1, Math.min(cols, nextCols)), rows: Math.max(1, Math.min(4, nextRows)) };
+    setSize(next);
+    try {
+      const all = JSON.parse(localStorage.getItem("home-widget-sizes") || "{}");
+      all[k] = next;
+      localStorage.setItem("home-widget-sizes", JSON.stringify(all));
+    } catch { /* storage unavailable */ }
+    window.dispatchEvent(new CustomEvent("home-widget-size", { detail: { key: k, ...next } }));
+  };
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      const start = resizeRef.current;
+      if (!start) return;
+      applySize(start.cols + Math.round((event.clientX - start.x) / start.unitW), start.rows + Math.round((event.clientY - start.y) / 88));
+    };
+    const up = () => { resizeRef.current = null; };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [cols, k]);
   useEffect(() => { const update = (event: Event) => { const detail = (event as CustomEvent).detail; if (detail?.key === k) setSize({ cols: detail.cols, rows: detail.rows }); }; window.addEventListener("home-widget-size", update); return () => window.removeEventListener("home-widget-size", update); }, [k]);
   const lifted = drag.dragKey === k;
   return (
@@ -62,6 +89,20 @@ export function WidgetCell({
       }}
     >
       <WidgetBody w={w} ctx={ctx} />
+      <div
+        data-nodrag
+        role="slider"
+        aria-label="Resize widget"
+        title="Drag to resize"
+        className="widget-resize-handle"
+        onPointerDown={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const grid = event.currentTarget.parentElement?.parentElement;
+          const gridWidth = grid?.getBoundingClientRect().width ?? window.innerWidth;
+          resizeRef.current = { x: event.clientX, y: event.clientY, cols: size.cols, rows: size.rows, unitW: gridWidth / cols };
+        }}
+      />
     </div>
   );
 }
