@@ -52,6 +52,22 @@ public class Launcher extends Plugin {
     call.resolve();
   }
 
+  @PluginMethod public void uninstall(PluginCall call) {
+    String packageName = call.getString("id", "");
+    if (packageName.isEmpty() || packageName.equals(getContext().getPackageName())) {
+      call.reject("This app cannot uninstall itself");
+      return;
+    }
+    try {
+      Intent intent = new Intent(Intent.ACTION_DELETE,
+          android.net.Uri.parse("package:" + packageName));
+      getActivity().startActivity(intent);
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("Unable to open Android uninstall confirmation", e);
+    }
+  }
+
   @PluginMethod public void panel(PluginCall call) {
     try {
       getActivity().startActivity(new Intent("android.settings." + call.getString("name", "SETTINGS")));
