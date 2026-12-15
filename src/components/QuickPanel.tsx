@@ -33,10 +33,6 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const holdTimer = useRef<number | null>(null);
   const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
   const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
-  const [actionMenu, setActionMenu] = useState<string | null>(null);
-  const longPressTimer = useRef<number | null>(null);
-  const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
-  const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
   const tileDrag = useRef<{id:string;x:number;y:number;fromExpanded:boolean}|null>(null);
   const tileMoved = useRef(false);
   const [dy, setDy] = useState(0);
