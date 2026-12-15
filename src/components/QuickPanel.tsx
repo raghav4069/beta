@@ -100,7 +100,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const circle = (on: boolean) => `grid h-10 w-10 shrink-0 place-items-center rounded-full ${on ? "hyperos-toggle-on bg-white text-neutral-900" : "bg-white/15 text-white"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
-    <div className="glass flex items-center gap-2 rounded-[18px] px-2.5 py-2">
+    <div className="glass oneplus-control-slider flex items-center gap-2 rounded-[18px] px-2.5 py-2">
       {icon}
       <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range min-w-0" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
     </div>
@@ -108,14 +108,14 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const section: Record<string, ReactNode> = {
     wifi: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className="glass hyperos-connect-tile quick-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className={`glass hyperos-connect-tile quick-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px] ${live.wifi === false ? "oneplus-connect-off" : "oneplus-connect-on"}`}>
         <span className={circle(live.wifi !== false)}><Wifi size={19} /></span>
         <span className="font-medium">Wi-Fi</span>
         <span className="text-[9px] text-white/65">{live.wifi === false ? "Off" : "Settings"}</span>
       </button>
     ),
     bluetooth: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass hyperos-connect-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass hyperos-connect-tile quick-tile press oneplus-connect-neutral flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
         <span className={circle(true)}><Bluetooth size={19} /></span>
         <span className="font-medium">Bluetooth</span>
         <span className="text-[9px] text-white/65">Settings</span>
@@ -142,7 +142,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         if (name) return run(Native.panel({ name }));
         run(Native.torch({ on: !q.flash }));
         setQuick({ flash: !q.flash });
-      }} className="glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px]">
+      }} className={`glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px] ${((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location)) ? "oneplus-tile-on" : "oneplus-tile-off"}`}>
         <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}><Icon size={17} /></span>
         <span className="min-w-0 truncate">{label}</span>
       </button>
@@ -158,7 +158,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     <div className="absolute inset-0 z-50" style={{ visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
       <div className="absolute inset-0 bg-black/25" onClick={onClose} />
       <div
-        className="quick-panel-shell glass-strong absolute inset-0 flex touch-pan-y"
+        className="quick-panel-shell oneplus-control-center glass-strong absolute inset-0 flex touch-pan-y"
         style={{ transform: open ? `translateY(${dy}px)` : "translateY(-100%)", transition: dy ? "none" : "transform 0.25s ease-out" }}
         onPointerDown={down}
         onPointerMove={move}
