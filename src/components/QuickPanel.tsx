@@ -41,7 +41,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const moved = useRef(false);
   const save = (v: string[]) => { setItems(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 
-  const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});\n  const [notifications, setNotifications] = useState<{ id: string; app: string; title: string; body: string; time: string; packageName: string }[]>([]);\n  const [notificationAccess, setNotificationAccess] = useState(false);\n  const [notifError, setNotifError] = useState("");
+  const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});
+  const [notifications, setNotifications] = useState<{ id: string; app: string; title: string; body: string; time: string; packageName: string }[]>([]);
+  const [notificationAccess, setNotificationAccess] = useState(false);
+  const [notifError, setNotifError] = useState("");
   useEffect(() => {
     if (!open) return;
     const refresh = () => run(Native.status().then((r) => { setLive(r); setVol(10 + r.volume * 90); }));
