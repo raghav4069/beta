@@ -28,7 +28,7 @@ function pickFromGallery() {
   input.click();
 }
 
-const THEMES: [Theme, string][] = [["iphone", "iPhone glass"], ["oneui", "One UI 9.5"], ["classic", "Classic"], ["oneui85", "One UI 8.5"]];
+const THEMES: [Theme, string][] = [["hyperos", "HyperOS"], ["iphone", "iPhone glass"], ["oneui", "One UI 9.5"], ["classic", "Classic"], ["oneui85", "One UI 8.5"]];
 
 export function Look() {
   const { theme, lowEnd, wallpaper } = useStore().settings;
