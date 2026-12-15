@@ -257,7 +257,8 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
 
   /* ---- navigation ---- */
   const edgeBack = useSwipe({ onRight: goBack, threshold: 50 });
-  const controlSwipe = useSwipe({ onDown: () => { setPanelMode("control"); setPanelOpen(true); }, threshold: 20 });\n  const notificationSwipe = useSwipe({ onDown: () => { setPanelMode("notifications"); setPanelOpen(true); }, threshold: 20 });
+  const controlSwipe = useSwipe({ onDown: () => { setPanelMode("control"); setPanelOpen(true); }, threshold: 20 });
+  const notificationSwipe = useSwipe({ onDown: () => { setPanelMode("notifications"); setPanelOpen(true); }, threshold: 20 });
   const navPad = 10;
   const widgetCtx = useMemo(() => ({ openPanel: () => setPanelOpen(true), openApp: (id: string) => openApp(id) }), [openApp]);
   const busy = drawerOpen || panelOpen || !!win || !!overlay || !!pinDialog || !!infoId;
