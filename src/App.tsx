@@ -189,7 +189,6 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
     drag.closeMenu();
     setPanelOpen(false);
     setDrawerOpen(false);
-    if (!s.pin) return setOverlay("hidden");
     setPinDialog({ mode: "verify", title: "Hidden apps", fixedPin: "090807", onSuccess: () => (setPinDialog(null), setOverlay("hidden")) });
   };
   const showRef = useRef(showHidden);
