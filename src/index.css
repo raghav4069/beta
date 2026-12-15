@@ -452,3 +452,13 @@ textarea {
   background: rgba(224,233,246,.09);
   border: 1px solid rgba(255,255,255,.11);
 }
+
+[data-theme="hyperos"][data-low] .quick-panel-shell {
+  background: rgba(29, 38, 53, .66) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
+  backdrop-filter: blur(18px) saturate(1.35) !important;
+}
+[data-theme="hyperos"][data-low] :is(.dock-tray, .search-bar) {
+  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
+  backdrop-filter: blur(14px) saturate(1.25) !important;
+}
