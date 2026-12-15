@@ -8,6 +8,7 @@ export const Native = registerPlugin<{
   permissions(): Promise<void>;
   panel(o: { name: string }): Promise<void>;
   volume(o: { level: number }): Promise<void>;
+  brightness(o: { level: number }): Promise<void>;
   media(o: { key: string }): Promise<void>;
   keepAlive(): Promise<void>;
   status(): Promise<{ volume: number; wifi: boolean; airplane: boolean; location: boolean }>;
