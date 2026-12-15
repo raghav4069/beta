@@ -284,11 +284,13 @@ export function WidgetPicker({ onClose, page, toast }: { onClose: () => void; pa
 export function PinPad({
   mode,
   title,
+  fixedPin,
   onSuccess,
   onCancel,
 }: {
   mode: "create" | "verify";
   title?: string;
+  fixedPin?: string;
   onSuccess: (pin: string) => void;
   onCancel: () => void;
 }) {
@@ -310,9 +312,10 @@ export function PinPad({
   };
 
   useEffect(() => {
-    if (val.length < 4 || done.current) return;
+    const pinLength = fixedPin ? fixedPin.length : 4;
+    if (val.length < pinLength || done.current) return;
     if (mode === "verify") {
-      if (pin && hashPin(val) === pin) {
+      if ((fixedPin && val === fixedPin) || (pin && hashPin(val) === pin)) {
         done.current = true;
         onSuccess(val);
       } else fail("Wrong PIN, try again");
@@ -332,7 +335,8 @@ export function PinPad({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [val]);
 
-  const press = (d: string) => setVal((v) => (v.length < 4 ? v + d : v));
+  const pinLength = fixedPin ? fixedPin.length : 4;
+  const press = (d: string) => setVal((v) => (v.length < pinLength ? v + d : v));
   const heading =
     title ?? (mode === "verify" ? "Enter PIN" : first === null ? "Create a 4-digit PIN" : "Confirm your PIN");
 
@@ -344,7 +348,7 @@ export function PinPad({
       <div className="text-[18px] font-medium">{heading}</div>
       <div className="mt-1 h-5 text-[12.5px] text-red-300">{hint}</div>
       <div className="my-5 flex gap-4" style={{ animation: shake ? "shake 0.4s" : undefined }}>
-        {[0, 1, 2, 3].map((i) => (
+        {Array.from({ length: pinLength }, (_, i) => i).map((i) => (
           <span
             key={i}
             className="h-3.5 w-3.5 rounded-full border border-white/70 transition-all"
