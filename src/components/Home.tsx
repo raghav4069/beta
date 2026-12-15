@@ -12,7 +12,7 @@ interface Props {
   ctx: WidgetCtx;
   onOpenApp: (id: string, rect: DOMRect) => void;
   onOpenDrawer: (focusSearch?: boolean) => void;
-  onOpenPanel: () => void;
+  onOpenPanel: (startX: number) => void;
   onLongPressEmpty: () => void;
   blocked: boolean;
 }
@@ -120,7 +120,7 @@ export function Home({ page, setPage, navPad, ctx, onOpenApp, onOpenDrawer, onOp
       } else if (axis === "y") {
         const th = fast ? 28 : 60;
         if (dy < -th) live.current.onOpenDrawer(false);
-        else if (dy > th) live.current.onOpenPanel();
+        else if (dy > th) live.current.onOpenPanel(start.x);
       }
     };
     window.addEventListener("pointermove", move);
