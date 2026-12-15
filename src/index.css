@@ -433,25 +433,48 @@ textarea {
 /* OxygenOS-inspired Control Centre: frosted surfaces, large tactile controls. */
 .oxygen-panel {
   background:
-    radial-gradient(120% 48% at 8% 0%, rgba(160,190,255,.20), transparent 68%),
-    radial-gradient(90% 42% at 100% 18%, rgba(255,255,255,.13), transparent 70%),
-    rgba(19,24,34,.78) !important;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 34px;
-  box-shadow: 0 22px 65px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.16);
-  -webkit-backdrop-filter: blur(28px) saturate(1.55) !important;
-  backdrop-filter: blur(28px) saturate(1.55) !important;
+    radial-gradient(100% 36% at 12% 0%, rgba(180,210,255,.17), transparent 72%),
+    radial-gradient(85% 45% at 100% 22%, rgba(118,164,255,.10), transparent 72%),
+    linear-gradient(145deg, rgba(28,34,48,.82), rgba(11,15,24,.88)) !important;
+  border: 1px solid rgba(224,237,255,.22);
+  border-radius: 32px;
+  box-shadow: 0 22px 65px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 26px rgba(174,205,255,.045);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7) !important;
+  backdrop-filter: blur(30px) saturate(1.7) !important;
+}
+.oxygen-connect-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.oxygen-toggle-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.oxygen-tile-icon {
+  border: 1px solid rgba(226,238,255,.18);
+  transition: background .2s, box-shadow .2s, border-color .2s;
+}
+.oxygen-tile-icon.is-active {
+  color: #07182f;
+  background: linear-gradient(145deg,#d8eaff,#8dbdff 65%,#70aaff);
+  border-color: rgba(239,247,255,.86);
+  box-shadow: 0 0 0 1px rgba(135,184,255,.38), 0 0 15px rgba(93,157,255,.32), inset 0 1px 2px rgba(255,255,255,.95);
+}
+.oxygen-tile-icon.is-inactive {
+  color: rgba(245,248,255,.9);
+  background: linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13);
+}
+.oxygen-notification-card {
+  background: linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.055));
+  border: 1px solid rgba(225,237,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 18px rgba(0,0,0,.12);
 }
 .oxygen-slider-card {
   width: 100%;
-  background: linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,.075));
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+  background: linear-gradient(115deg,rgba(255,255,255,.145),rgba(255,255,255,.055));
+  border: 1px solid rgba(225,238,255,.17);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 6px 20px rgba(0,0,0,.12);
 }
 .oxygen-range { height: 40px !important; }
-.oxygen-range::-webkit-slider-runnable-track { height: 10px !important; background: linear-gradient(to right,var(--accent) var(--fill,50%),rgba(255,255,255,.25) var(--fill,50%)) !important; }
+.oxygen-range::-webkit-slider-runnable-track { height: 10px !important; background: linear-gradient(to right,#8dbdff var(--fill,50%),rgba(255,255,255,.23) var(--fill,50%)) !important; box-shadow: 0 0 9px rgba(100,160,255,.20); }
 .oxygen-range::-webkit-slider-thumb { height: 27px !important; width: 27px !important; margin-top: -8.5px !important; }
-.oxygen-range::-moz-range-track { height: 10px !important; }
+.oxygen-range::-moz-range-track { height: 10px !important; background: rgba(255,255,255,.23); }
+.oxygen-range::-moz-range-progress { height: 10px !important; background: #8dbdff; box-shadow: 0 0 9px rgba(100,160,255,.20); }
 .oxygen-range::-moz-range-thumb { height: 27px !important; width: 27px !important; }
 .oxygen-connect-tile {
   background: linear-gradient(135deg,rgba(255,255,255,.19),rgba(255,255,255,.075)) !important;
@@ -478,4 +501,7 @@ textarea {
 [data-mode="light"] .oxygen-toggle-tile,
 [data-mode="light"] .oxygen-media-card { background: rgba(255,255,255,.68) !important; border-color: rgba(35,55,85,.10); }
 [data-mode="light"] .oxygen-toggle-grid { background: rgba(255,255,255,.45) !important; }
+[data-mode="light"] .oxygen-tile-icon.is-active { color:#10233f; background:linear-gradient(145deg,#dcecff,#a9ceff); }
+[data-mode="light"] .oxygen-tile-icon.is-inactive { color:#334155; background:rgba(225,233,245,.78); border-color:rgba(45,65,95,.12); }
+[data-mode="light"] .oxygen-notification-card { background:rgba(255,255,255,.72); border-color:rgba(45,65,95,.10); }
 [data-game] .oxygen-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(12,16,24,.96) !important; }
