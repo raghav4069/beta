@@ -184,12 +184,6 @@ export function Credits({ onBack }: { onBack?: () => void }) {
           ))}
         </div>
 
-        <div className="glass anim-page mt-4 rounded-[26px] p-4 text-center">
-          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/50">A special mention</div>
-          <div className="mt-2 text-[18px] font-medium">Dikshu Sharma</div>
-          <div className="mt-1 text-[12.5px] text-white/60">Crush</div>
-        </div>
-
         <div className="mt-6 flex items-center justify-center gap-1.5 text-[12px] text-white/45">
           Made with <Heart size={12} className="text-pink-400" fill="currentColor" /> by Raghav Gaur
         </div>
