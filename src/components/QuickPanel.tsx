@@ -161,7 +161,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   const hidden = [...SECTIONS, ...TOGGLES.map((t) => t[0])].filter((x) => !items.includes(x));
 
   return (
-    <div className="absolute inset-0 z-50" style={{ visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
+    <div className="absolute z-50" style={{ width:`${settings.panelWidth}%`, height:`${settings.panelHeight}%`, left:`${(100-settings.panelWidth)/2}%`, top:`${settings.panelTop}%`, visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
       <div
         className="glass-strong no-scrollbar absolute inset-0 flex touch-none flex-col gap-3 px-4 pb-10 pt-11"
         style={{ transform: open ? `translateY(${dy}px)` : "translateY(-100%)", transition: dy ? "none" : "transform 0.25s ease-out" }}
