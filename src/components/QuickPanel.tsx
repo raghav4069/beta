@@ -33,8 +33,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [items, setItems] = useState(read);
   const [sizes, setSizes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
   const dragged = useRef<string | null>(null);
+  const [tileRows, setTileRows] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-rows") || "{}"); } catch { return {}; } });
   const longPressTimer = useRef<number>(0);
-  const saveSize = (id: string, value: number) => { const next = { ...sizes, [id]: value }; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
+  const saveSize = (id: string, value: number) => { const next = { ...sizes, [id]: Math.max(1, Math.min(5, value)) }; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
+  const saveRows = (id: string, value: number) => { const next = { ...tileRows, [id]: Math.max(1, Math.min(6, value)) }; setTileRows(next); try { localStorage.setItem("panel-item-rows", JSON.stringify(next)); } catch { /* ignore */ } };
   const [edit, setEdit] = useState(false);
   const [vol, setVol] = useState(50);
   const [dy, setDy] = useState(0);
@@ -171,12 +173,13 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             <button onClick={() => setEdit(!edit)} aria-label="Edit controls" className="glass-soft grid h-8 w-8 place-items-center rounded-full">{edit ? <CheckCircle2 size={15} /> : <Pencil size={15} />}</button>
             <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-8 w-8 place-items-center rounded-full"><Settings size={15} /></button>
           </div>
-          <div data-panel-scroll className="no-scrollbar min-h-0 flex-1 grid grid-cols-2 content-start gap-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
+          <div data-panel-scroll className="no-scrollbar min-h-0 flex-1 grid grid-cols-5 content-start gap-2 overflow-y-auto pb-3" style={{ touchAction: edit ? "none" : "pan-y", gridAutoRows: "minmax(58px, auto)", gridAutoFlow: "row dense" }}>
             {shown.map((id, i) => (
               <div
                 key={id}
-                className={`relative min-w-0 ${((sizes[id] ?? 100) <= 60 && !["brightness", "volume", "media"].includes(id)) ? "quick-item-compact" : ""}`}
-                style={{ width: `${Math.max(55, Math.min(100, sizes[id] ?? 100))}%`, gridColumn: ["brightness", "volume", "media"].includes(id) ? "1 / -1" : undefined, justifySelf: "start" }}
+                data-tile-id={id}
+                className={`relative min-w-0 min-h-0 ${((sizes[id] ?? 1) === 1 && (tileRows[id] ?? 1) === 1 && !["brightness", "volume", "media"].includes(id)) ? "quick-item-compact" : ""}`}
+                style={{ gridColumn: ["brightness", "volume", "media"].includes(id) ? "span 5" : `span ${Math.max(1, Math.min(5, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 1" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
                   if (edit || (e.target as HTMLElement).tagName === "INPUT") return;
@@ -201,7 +204,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {section[id]}
                 {edit && (
                   <div className="absolute -top-2 right-0 z-10 flex items-center gap-1 rounded-xl bg-black/65 p-1">
-                    <input aria-label={`Size ${id}`} type="range" min="55" max="100" step="5" value={sizes[id] ?? 100} onChange={(e) => saveSize(id, Number(e.target.value))} className="w-16" />
+                    <button aria-label="Narrower" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveSize(id, (sizes[id] ?? 1) - 1)}><Minus size={12} /></button><button aria-label="Wider" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveSize(id, (sizes[id] ?? 1) + 1)}><Plus size={12} /></button><button aria-label="Shorter" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveRows(id, (tileRows[id] ?? 1) - 1)}><ChevronUp size={12} className="rotate-180" /></button><button aria-label="Taller" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveRows(id, (tileRows[id] ?? 1) + 1)}><ChevronUp size={12} /></button>
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
                     {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}
                     <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
