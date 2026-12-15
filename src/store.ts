@@ -40,7 +40,8 @@ export interface Settings {
   phoneName: string;
   wallpaper: string;
   customWallpaper: string | null;
-  accent: string;\n  quickAccent: string;
+  accent: string;
+  quickAccent: string;
   blur: number;
   tint: number;
   drawerLayout: DrawerLayout;
