@@ -49,13 +49,23 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     if (!open) return;
     const refresh = () => run(Native.status().then((r) => { setLive(r); setVol(10 + r.volume * 90); }));
     refresh();
-    const t = window.setInterval(() => {
-      const late = performance.now() - last - 5000;
-      if (document.hidden || late > 500 || start.current) return;
-      requestAnimationFrame((a) => requestAnimationFrame((b) => { if (b - a < 50) refresh(); }));
-    }, 5000);
+    const t = window.setInterval(() => { if (!document.hidden && !start.current) refresh(); }, 15000);
     return () => window.clearInterval(t);
   }, [open]);
+
+  useEffect(() => {
+    if (!open || mode !== "notifications") return;
+    let alive = true;
+    const refresh = () => Native.notifications().then((r) => {
+      if (!alive) return;
+      setNotificationAccess(!!r.granted);
+      setNotifications(Array.isArray(r.notifications) ? r.notifications : []);
+      setNotifError("");
+    }).catch(() => { if (alive) setNotifError("Notification reader is unavailable in this build."); });
+    refresh();
+    const timer = window.setInterval(refresh, 4000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [open, mode]);
 
   const down = (e: PE) => {
     moved.current = false;
