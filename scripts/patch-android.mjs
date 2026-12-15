@@ -21,7 +21,8 @@ if (!m.includes("android.intent.category.HOME")) {
 m = m.replace(/<activity\b([^>]*?)>/, (full, attrs) => {
   let a = attrs;
   const add = (name, value) => {
-    if (!a.includes(name + "=")) a += `\n            ${name}="${value}"`;
+    if (!a.includes(name + "=")) a += `
+            ${name}="${value}"`;
   };
   add("android:launchMode", "singleTask");
   add("android:screenOrientation", "portrait");
@@ -45,7 +46,8 @@ console.log("Android project patched: HOME launcher + fullscreen");
 
 /* ---- 3) native plugin: real apps, torch, permissions ---- */
 const dir = "android/app/src/main/java/com/raghav/oneuiglass";
-writeFileSync(`${dir}/Launcher.java`, readFileSync("scripts/Launcher.java"));\nwriteFileSync(`${dir}/NotificationService.java`, readFileSync("scripts/NotificationService.java"));
+writeFileSync(`${dir}/Launcher.java`, readFileSync("scripts/Launcher.java"));
+writeFileSync(`${dir}/NotificationService.java`, readFileSync("scripts/NotificationService.java"));
 writeFileSync(`${dir}/MainActivity.java`, `package com.raghav.oneuiglass;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
@@ -53,17 +55,25 @@ public class MainActivity extends BridgeActivity {
   @Override public void onCreate(Bundle b) { registerPlugin(Launcher.class); super.onCreate(b); }
 }
 `);
-let x = readFileSync(manifestPath, "utf8");\nif (!x.includes("NotificationService")) {\n  x = x.replace("</application>", `    <service android:name=".NotificationService" android:label="HyperOS Beta notifications" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\\n    </application>`);\n  writeFileSync(manifestPath, x);\n}
+let x = readFileSync(manifestPath, "utf8");
+if (!x.includes("NotificationService")) {
+  x = x.replace("</application>", `    <service android:name=".NotificationService" android:label="HyperOS Beta notifications" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\
+    </application>`);
+  writeFileSync(manifestPath, x);
+}
 if (!x.includes("<queries>")) {
   const perms = ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
-    .map((p) => `<uses-permission android:name="android.permission.${p}" />`).join("\n    ");
+    .map((p) => `<uses-permission android:name="android.permission.${p}" />`).join("
+    ");
   x = x.replace("</manifest>", `    ${perms}
     <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>
 </manifest>`);
   writeFileSync(manifestPath, x);
 }
 let y = readFileSync(manifestPath, "utf8");
-if (!y.includes("ACCESS_WIFI_STATE")) writeFileSync(manifestPath, y.replace("</manifest>", `    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />\n</manifest>`));
+if (!y.includes("ACCESS_WIFI_STATE")) writeFileSync(manifestPath, y.replace("</manifest>", `    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+</manifest>`));
 
 const z = readFileSync(manifestPath, "utf8");
-if (!z.includes("REQUEST_IGNORE_BATTERY")) writeFileSync(manifestPath, z.replace("</manifest>", `    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n</manifest>`));
+if (!z.includes("REQUEST_IGNORE_BATTERY")) writeFileSync(manifestPath, z.replace("</manifest>", `    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+</manifest>`));
