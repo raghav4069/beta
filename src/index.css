@@ -428,3 +428,54 @@ textarea {
   transition-duration: .12s !important;
 }
 [data-game] .toggle-card { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+
+/* OxygenOS-inspired Control Centre: frosted surfaces, large tactile controls. */
+.oxygen-panel {
+  background:
+    radial-gradient(120% 48% at 8% 0%, rgba(160,190,255,.20), transparent 68%),
+    radial-gradient(90% 42% at 100% 18%, rgba(255,255,255,.13), transparent 70%),
+    rgba(19,24,34,.78) !important;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 34px;
+  box-shadow: 0 22px 65px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(28px) saturate(1.55) !important;
+  backdrop-filter: blur(28px) saturate(1.55) !important;
+}
+.oxygen-slider-card {
+  width: 100%;
+  background: linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,.075));
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+}
+.oxygen-range { height: 40px !important; }
+.oxygen-range::-webkit-slider-runnable-track { height: 10px !important; background: linear-gradient(to right,var(--accent) var(--fill,50%),rgba(255,255,255,.25) var(--fill,50%)) !important; }
+.oxygen-range::-webkit-slider-thumb { height: 27px !important; width: 27px !important; margin-top: -8.5px !important; }
+.oxygen-range::-moz-range-track { height: 10px !important; }
+.oxygen-range::-moz-range-thumb { height: 27px !important; width: 27px !important; }
+.oxygen-connect-tile {
+  background: linear-gradient(135deg,rgba(255,255,255,.19),rgba(255,255,255,.075)) !important;
+  border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.oxygen-toggle-grid { background: rgba(255,255,255,.055) !important; border: 1px solid rgba(255,255,255,.11); }
+.oxygen-toggle-tile {
+  background: linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.065));
+  border: 1px solid rgba(255,255,255,.10);
+}
+.oxygen-toggle-tile:active,.oxygen-connect-tile:active { transform: scale(.97); }
+.oxygen-media-card { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); }
+[data-mode="light"] .oxygen-panel {
+  background:
+    radial-gradient(120% 48% at 8% 0%, rgba(120,165,255,.20), transparent 68%),
+    rgba(238,243,251,.88) !important;
+  color: #172033;
+  border-color: rgba(30,50,80,.13);
+  box-shadow: 0 22px 65px rgba(25,40,65,.18), inset 0 1px 0 rgba(255,255,255,.8);
+}
+[data-mode="light"] .oxygen-slider-card,
+[data-mode="light"] .oxygen-connect-tile,
+[data-mode="light"] .oxygen-toggle-tile,
+[data-mode="light"] .oxygen-media-card { background: rgba(255,255,255,.68) !important; border-color: rgba(35,55,85,.10); }
+[data-mode="light"] .oxygen-toggle-grid { background: rgba(255,255,255,.45) !important; }
+[data-game] .oxygen-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(12,16,24,.96) !important; }
