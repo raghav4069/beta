@@ -119,7 +119,10 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         {tileOrder.filter(id => items.includes(id)).map(id => TOGGLES.find(t => t[0] === id)).filter((t): t is (typeof TOGGLES)[number] => !!t).map(([id, label, Icon, name]) => (
           <button
             key={id}
+            data-tile-id={id}
             draggable={edit}
+            onTouchStart={() => { if(edit) setDragging(id); }}
+            onTouchEnd={(e) => { if(!edit || !dragging) return; const t=e.changedTouches[0]; const target=document.elementFromPoint(t.clientX,t.clientY)?.closest("[data-tile-id]") as HTMLElement | null; const dest=target?.dataset.tileId; if(dest && dest!==dragging){const v=[...tileOrder];const a=v.indexOf(dragging),b=v.indexOf(dest);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);saveTileOrder(v);}} setDragging(null); }}
             onDragStart={() => setDragging(id)}
             onDragOver={(e) => { if(edit) e.preventDefault(); }}
             onDrop={(e) => { e.preventDefault(); if(!edit || !dragging || dragging===id) return; const v=[...tileOrder]; const a=v.indexOf(dragging),b=v.indexOf(id); if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);saveTileOrder(v);} setDragging(null); }}
