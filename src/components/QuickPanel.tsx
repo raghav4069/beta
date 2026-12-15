@@ -26,6 +26,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [notificationReady, setNotificationReady] = useState(false);
   const [notificationError, setNotificationError] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const tileDrag = useRef<{id:string;x:number;y:number;fromExpanded:boolean}|null>(null);
+  const tileMoved = useRef(false);
   const [dy, setDy] = useState(0);
   const start = useRef<{ y: number; x: number; t: number } | null>(null);
   const moved = useRef(false);
@@ -63,8 +66,17 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     if (id==="flash") { run(Native.torch({on:!q.flash})); setQuick({flash:!q.flash}); return; }
     if (panel) openPanel(panel);
   };
+  const finishTileDrag = (id:string, e:PE, fromExpanded=false) => {
+    const d=tileDrag.current; tileDrag.current=null;
+    if (!d || d.id!==id || Math.hypot(e.clientX-d.x,e.clientY-d.y)<=14) return;
+    tileMoved.current=true;
+    const target=document.elementFromPoint(e.clientX,e.clientY);
+    const inTray=!!target?.closest(".oxygen-small-grid");
+    if (fromExpanded && inTray) setExpanded(v=>v.filter(x=>x!==id));
+    else if (!fromExpanded && !inTray) setExpanded(v=>v.includes(id)?v:[...v,id]);
+  };
   const renderSmall = (t:Toggle) => (
-    <button key={t.id} onClick={()=>toggleAction(t.id,t.panel)} className="oxygen-small-toggle">
+    <button key={t.id} onPointerDown={e=>{if(edit)tileDrag.current={id:t.id,x:e.clientX,y:e.clientY,fromExpanded:false};}} onPointerUp={e=>finishTileDrag(t.id,e)} onClick={()=>{if(tileMoved.current){tileMoved.current=false;return;}toggleAction(t.id,t.panel);}} className="oxygen-small-toggle">
       <span className={circle((t.id==="airplane" && !!live.airplane)||(t.id==="location" && !!live.location))}><t.Icon size={19}/></span>
       <span>{t.label}</span>
       {edit && <span className="oxygen-edit-remove" onClick={e=>{e.stopPropagation();setHidden(v=>[...v,t.id]);}}>Remove</span>}
@@ -109,8 +121,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {wideTile("torch","Flashlight",Flashlight,q.flash,()=>toggleAction("flash"),q.flash?"On":"Off")}
                 {wideTile("mobile-data","Mobile data",ArrowUpDown,false,()=>openPanel("DATA_USAGE_SETTINGS"),"SIM and data settings")}
               </div>
-              <div className="oxygen-small-grid">
-                {SMALL.filter(t=>!hidden.includes(t.id)).map(renderSmall)}
+              {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onPointerDown={e=>{if(edit)tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};}} onPointerUp={e=>finishTileDrag(id,e,true)} onClick={()=>{if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>:null;})}</div></div>}
+                <div className="oxygen-small-grid">
+                {SMALL.filter(t=>!hidden.includes(t.id)&&!expanded.includes(t.id)).map(renderSmall)}
                 <button className="oxygen-small-toggle" onClick={()=>openPanel("SOUND_SETTINGS")}><span className={circle(false)}><Volume2 size={19}/></span><span>Sound</span></button>
                 <button className="oxygen-small-toggle" onClick={()=>openPanel("BATTERY_SAVER_SETTINGS")}><span className={circle(false)}><BatteryLow size={19}/></span><span>Battery</span></button>
               </div>
