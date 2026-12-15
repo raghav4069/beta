@@ -16,6 +16,8 @@ const SMALL: Toggle[] = [
   { id: "nfc", label: "NFC", Icon: Nfc, panel: "NFC_SETTINGS" },
   { id: "sound", label: "Sound", Icon: Volume2, panel: "SOUND_SETTINGS" },
   { id: "battery", label: "Battery", Icon: BatteryLow, panel: "BATTERY_SAVER_SETTINGS" },
+  { id: "flash", label: "Flashlight", Icon: Flashlight },
+  { id: "mobile-data", label: "Mobile data", Icon: ArrowUpDown, panel: "DATA_USAGE_SETTINGS" },
 ];
 
 export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
@@ -38,7 +40,8 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const tileDrag = useRef<{id:string;x:number;y:number;fromExpanded:boolean}|null>(null);
   const tileMoved = useRef(false);
   const [dy, setDy] = useState(0);
-  const start = useRef<{ y: number; x: number; t: number } | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const start = useRef<{ y: number; x: number } | null>(null);
   const moved = useRef(false);
 
   useEffect(() => {
@@ -51,9 +54,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     return () => { window.clearInterval(n); window.clearInterval(t); };
   }, [open]);
 
-  const down = (e: PE) => { moved.current = false; start.current = { x:e.clientX, y:e.clientY, t:performance.now() }; };
+  const down = (e: PE) => { const r=panelRef.current?.getBoundingClientRect(); if (!r || e.clientY < r.bottom-r.height*0.28) { start.current=null; return; } moved.current=false; start.current={x:e.clientX,y:e.clientY}; };
   const move = (e: PE) => { const s=start.current; if (!s) return; const d=e.clientY-s.y; if (!moved.current && d < -8 && -d > Math.abs(e.clientX-s.x)) { moved.current=true; e.currentTarget.setPointerCapture(e.pointerId); } if (moved.current) setDy(Math.min(0,d)); };
-  const up = (e: PE) => { const s=start.current; start.current=null; if (s && moved.current) { const d=s.y-e.clientY; if (d>80 || d/(performance.now()-s.t)>.3) { setEdit(false); onClose(); } } setDy(0); };
+  const up = (e: PE) => { const s=start.current; start.current=null; if (s && moved.current) { const d=s.y-e.clientY; if (d>=window.innerHeight*0.5) { setEdit(false); onClose(); } } setDy(0); };
   const circle = (active:boolean) => "oxygen-round-icon " + (active ? "is-active" : "is-inactive");
   const openPanel = (name:string) => run(Native.panel({name}));
   const wideTile = (id:string,label:string,Icon:typeof Wifi,active:boolean,onClick:()=>void,sub:string) => (
@@ -92,7 +95,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         onPointerCancel={()=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);}}
         onClick={()=>{if(actionMenu===t.id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(t.id,t.panel);}}
         className="oxygen-small-toggle">
-        <span className={circle((t.id==="airplane" && !!live.airplane)||(t.id==="location" && !!live.location))}><t.Icon size={19}/></span>
+        <span className={circle((t.id==="airplane" && !!live.airplane)||(t.id==="location" && !!live.location)||(t.id==="flash" && q.flash))}><t.Icon size={19}/></span>
         <span>{t.label}</span>
       </button>
       {edit && actionMenu===t.id && <div className="oxygen-tile-actions">
@@ -105,7 +108,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   return (
     <div className="absolute z-50" style={{width:settings.panelWidth+"%",height:settings.panelHeight+"%",left:(100-settings.panelWidth)/2+"%",top:settings.panelTop+"%",visibility:open?"visible":"hidden","--quick-accent":quickAccent,transition:"visibility 0s "+(open?"0s":"0.25s")}} aria-hidden={!open}>
-      <div className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col overflow-hidden px-4 pb-5 pt-10" style={{transform:open?"translateY("+dy+"px)":"translateY(-100%)",transition:dy?"none":"transform .25s ease-out","--quick-accent":quickAccent} as React.CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(moved.current){e.stopPropagation();moved.current=false;}}}>
+      <div ref={panelRef} className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col overflow-hidden px-4 pb-5 pt-10" style={{transform:open?"translateY("+dy+"px)":"translateY(-100%)",transition:dy?"none":"transform .25s ease-out","--quick-accent":quickAccent} as React.CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(moved.current){e.stopPropagation();moved.current=false;}}}>
         <div data-panel-handle className="mb-4 flex shrink-0 items-center gap-2">
           <div className="min-w-0 flex-1 leading-none"><div className="text-[30px] font-semibold tracking-tight">{fmtTime(now)}</div><div className="mt-2 text-[12px] text-white/60">{fmtDate(now)}</div></div>
           <button onClick={()=>setEdit(v=>!v)} aria-label="Edit panel" className="glass-soft grid h-10 min-w-10 place-items-center rounded-full px-3 text-[13px]">{edit?"Done":<Pencil size={17}/>}</button>
@@ -136,10 +139,6 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                   {verticalSlider(q.brightness,n=>setQuick({brightness:n}),Sun,"Brightness")}
                   {verticalSlider(vol,n=>{setVol(n);run(Native.volume({level:(n-10)/90}));},Volume2,"Volume")}
                 </div>
-              </div>
-              <div className="oxygen-connect-row">
-                {wideTile("torch","Flashlight",Flashlight,q.flash,()=>toggleAction("flash"),q.flash?"On":"Off")}
-                {wideTile("mobile-data","Mobile data",ArrowUpDown,false,()=>openPanel("DATA_USAGE_SETTINGS"),"SIM and data settings")}
               </div>
               {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<div key={id} className="oxygen-tile-wrap"><button onContextMenu={e=>{if(edit){e.preventDefault();setActionMenu(id);}}} onPointerDown={e=>{if(edit){tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};holdTimer.current=window.setTimeout(()=>setActionMenu(id),520);}}} onPointerUp={e=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);finishTileDrag(id,e,true);}} onPointerCancel={()=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);}} onClick={()=>{if(actionMenu===id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>{edit&&actionMenu===id&&<div className="oxygen-tile-actions"><button onClick={()=>{setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Move in</button><button onClick={()=>{setHidden(v=>[...v,id]);setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Remove</button><button onClick={()=>{setPositioning(id);setActionMenu(null);}}>Position</button></div>}</div>:null;})}</div></div>}
                 <div className="oxygen-small-grid">
