@@ -11,6 +11,8 @@ export const Native = registerPlugin<{
   media(o: { key: string }): Promise<void>;
   keepAlive(): Promise<void>;
   status(): Promise<{ volume: number; wifi: boolean; airplane: boolean; location: boolean }>;
+  notifications(): Promise<{ notifications: { id: string; app: string; title: string; text: string; time: number }[] }>;
+  notificationAccess(): Promise<void>;
 }>("Launcher");
 
 type Raw = { id: string; name: string; icon: string };
