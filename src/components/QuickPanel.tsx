@@ -58,7 +58,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     <div className="oxygen-vertical-slider">
       <Icon size={18}/>
       <div className="oxygen-vertical-range-wrap"><input aria-label={label} type="range" min="10" max="100" value={value} onChange={e=>set(+e.target.value)} className="oxygen-vertical-range" style={{"--fill":((value-10)/90*100)+"%"} as React.CSSProperties}/></div>
-      <span className="text-[10px] font-semibold tabular-nums">{Math.round(value)}%</span>
+      <span className="oxygen-slider-percent">{Math.round(value)}%</span>
     </div>
   );
   const toggleAction = (id:string,panel?:string) => {
