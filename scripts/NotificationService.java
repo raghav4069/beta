@@ -15,7 +15,15 @@ import com.getcapacitor.JSObject;
 public class NotificationService extends NotificationListenerService {
   private static final LinkedHashMap<String, JSObject> ACTIVE = new LinkedHashMap<>();
 
-  @Override public void onNotificationPosted(StatusBarNotification sbn) {
+  @Override public void onListenerConnected() {
+    StatusBarNotification[] active = getActiveNotifications();
+    if (active == null) return;
+    for (StatusBarNotification sbn : active) store(sbn);
+  }
+
+  @Override public void onNotificationPosted(StatusBarNotification sbn) { store(sbn); }
+
+  private void store(StatusBarNotification sbn) {
     if (sbn == null || sbn.getNotification() == null) return;
     Notification n = sbn.getNotification();
     if ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0 || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
