@@ -29,7 +29,7 @@ const run = (p: Promise<unknown>) => void p.catch(() => {});
 export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const { quick: q, settings } = useStore();
   const is85 = settings.theme === "oneui85";
-  const now = useNow(1000);
+  const now = useNow(30000);
   const [items, setItems] = useState(read);
   const [sizes, setSizes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
   const dragged = useRef<string | null>(null);
