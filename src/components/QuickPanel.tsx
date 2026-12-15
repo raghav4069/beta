@@ -33,6 +33,10 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   const [edit, setEdit] = useState(false);
   const [vol, setVol] = useState(50);
   const [dy, setDy] = useState(0);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [sizes, setSizes] = useState<Record<string, { w: number; h: number }>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
+  const resizeItem = (id: string, patch: Partial<{w:number;h:number}>) => { const next = {...sizes, [id]: {...(sizes[id] || {w:100,h:100}), ...patch}}; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
   const start = useRef<{ y: number; x: number; t: number } | null>(null);
   const moved = useRef(false);
 
@@ -158,14 +162,28 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         </div>
 
         {shown.map((id, i) => (
-          <div key={id} className="relative">
+          <div
+            key={id}
+            draggable={edit}
+            onDragStart={() => setDragging(id)}
+            onDragOver={(e) => { if (edit) e.preventDefault(); }}
+            onDrop={(e) => { e.preventDefault(); if (!edit || !dragging || dragging === id) return; const v=[...items]; const a=v.indexOf(dragging), b=v.indexOf(id); if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);} setDragging(null); }}
+            onDragEnd={() => setDragging(null)}
+            className="relative mx-auto transition-all duration-200"
+            style={{ width: `${sizes[id]?.w ?? 100}%`, minHeight: `${sizes[id]?.h ?? 100}px`, opacity: dragging === id ? 0.55 : 1 }}
+          >
             {section[id]}
             {edit && (
-              <div className="absolute -top-2 right-0 flex gap-1">
-                {i > 0 && (
-                  <button aria-label="Move up" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={16} /></button>
-                )}
-                <button aria-label="Remove" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={16} /></button>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                <span className="grid h-8 w-8 cursor-grab place-items-center rounded-full bg-white/15" aria-label="Drag to move"><span className="text-[18px] leading-none">⠿</span></span>
+                <button className="glass-soft rounded-full px-3 py-1.5 text-[12px]" onClick={() => setSelectedSize(selectedSize === id ? null : id)}>Edit size</button>
+                <button className="glass-soft rounded-full px-3 py-1.5 text-[12px]" onClick={() => save(items.filter((x) => x !== id))}>Delete</button>
+              </div>
+            )}
+            {edit && selectedSize === id && (
+              <div className="glass-soft mt-2 rounded-2xl p-3">
+                <label className="flex items-center gap-3 text-[12px]">Width <input className="min-w-0 flex-1" type="range" min="45" max="100" value={sizes[id]?.w ?? 100} onChange={(e) => resizeItem(id,{w:+e.target.value})} /></label>
+                <label className="mt-2 flex items-center gap-3 text-[12px]">Height <input className="min-w-0 flex-1" type="range" min="80" max="260" value={sizes[id]?.h ?? 100} onChange={(e) => resizeItem(id,{h:+e.target.value})} /></label>
               </div>
             )}
           </div>
@@ -178,6 +196,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
             ))}
           </div>
         )}
+        {edit && <button onClick={() => { setEdit(false); setSelectedSize(null); }} className="glass-soft mx-auto rounded-full px-10 py-2 text-[13px]">Done</button>}
         <div className="mx-auto mt-auto h-1 w-10 rounded-full bg-white/50" />
       </div>
     </div>
