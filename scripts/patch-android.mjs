@@ -51,6 +51,10 @@ if (!manifest.includes("<queries>")) {
   manifest = manifest.replace("</manifest>", "    " + perms + "\n    <queries><intent><action android:name=\"android.intent.action.MAIN\" /><category android:name=\"android.intent.category.LAUNCHER\" /></intent></queries>\n</manifest>");
   writeFileSync(manifestPath, manifest);
 }
+if (!manifest.includes("android.permission.WRITE_SETTINGS")) {
+  manifest = manifest.replace("</manifest>", "    <uses-permission android:name=\"android.permission.WRITE_SETTINGS\" />\n</manifest>");
+  writeFileSync(manifestPath, manifest);
+}
 if (!manifest.includes("ACCESS_WIFI_STATE")) {
   manifest = manifest.replace("</manifest>", "    <uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\" />\n</manifest>");
   writeFileSync(manifestPath, manifest);
