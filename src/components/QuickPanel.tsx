@@ -5,7 +5,7 @@ import { setQuick, useStore } from "../store";
 import { fmtDate, fmtTime, useNow } from "../hooks";
 import { NOTIFS } from "../data/notifs";
 
-interface Props { open: boolean; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
+interface Props { open: boolean; mode: "controls" | "notifications"; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
 
 const TOGGLES: [string, string, typeof Wifi, string?][] = [
   ["flash", "Torch", Flashlight],
@@ -26,7 +26,7 @@ const read = (): string[] => {
 };
 const run = (p: Promise<unknown>) => void p.catch(() => {});
 
-export function QuickPanel({ open, onClose, onSettings }: Props) {
+export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const { quick: q, settings } = useStore();
   const is85 = settings.theme === "oneui85";
   const now = useNow(1000);
@@ -147,7 +147,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         onPointerCancel={up}
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); moved.current = false; } }}
       >
-        <section className="quick-controls-pane flex h-full w-1/2 min-w-0 flex-col border-r border-white/10 px-2.5 pb-5 pt-9">
+        <section className="quick-controls-pane flex h-full w-full min-w-0 flex-col px-4 pb-5 pt-9" style={{ display: mode === "controls" ? "flex" : "none" }}>
           <div className="mb-3 flex items-center gap-1">
             <div className="min-w-0 flex-1">
               <div className="text-[22px] font-light leading-tight">{fmtTime(now)}</div>
@@ -172,7 +172,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
           </div>
         </section>
 
-        <section className="quick-notifications-pane flex h-full w-1/2 min-w-0 flex-col px-2.5 pb-5 pt-9">
+        <section className="quick-notifications-pane flex h-full w-full min-w-0 flex-col px-4 pb-5 pt-9" style={{ display: mode === "notifications" ? "flex" : "none" }}>
           <div className="mb-3 flex items-center justify-between gap-1">
             <div className="text-[16px] font-medium">Notifications</div>
             <Bell size={17} className="text-white/75" />
@@ -196,7 +196,7 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
             </div>
           )}
           <div className="mt-3 rounded-[16px] bg-black/10 px-2 py-2 text-center text-[9px] leading-relaxed text-white/45">
-            Notification preview only. Android notifications stay in the system shade.
+            Notification access is not enabled yet. Android notifications remain in the system shade.
           </div>
         </section>
       </div>
