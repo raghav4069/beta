@@ -31,7 +31,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const is85 = settings.theme === "oneui85";
   const now = useNow(30000);
   const [items, setItems] = useState(read);
-  const [sizes, setSizes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
+  const [sizes, setSizes] = useState<Record<string, number>>(() => { try { const v = JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); return Object.fromEntries(Object.entries(v).map(([k,n]) => [k, typeof n === "number" && n > 5 ? 1 : n])); } catch { return {}; } });
   const dragged = useRef<string | null>(null);
   const [tileRows, setTileRows] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-rows") || "{}"); } catch { return {}; } });
   const longPressTimer = useRef<number>(0);
