@@ -175,7 +175,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             {shown.map((id, i) => (
               <div
                 key={id}
-                className="relative min-w-0"
+                className={`relative min-w-0 ${((sizes[id] ?? 100) <= 60 && !["brightness", "volume", "media"].includes(id)) ? "quick-item-compact" : ""}`}
                 style={{ width: `${Math.max(55, Math.min(100, sizes[id] ?? 100))}%`, gridColumn: ["brightness", "volume", "media"].includes(id) ? "1 / -1" : undefined, justifySelf: "start" }}
                 draggable={edit}
                 onPointerDown={(e) => {
