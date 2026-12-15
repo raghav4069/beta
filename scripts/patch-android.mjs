@@ -1,79 +1,62 @@
-// Runs in CI right after `npx cap add android`.
-// Turns the generated Capacitor app into a real, selectable Android HOME launcher and makes it fullscreen.
+// Runs in CI after Capacitor generates the Android project.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const manifestPath = "android/app/src/main/AndroidManifest.xml";
 const stylesPath = "android/app/src/main/res/values/styles.xml";
+let manifest = readFileSync(manifestPath, "utf8");
 
-/* ---- 1) AndroidManifest: HOME intent filter + launcher-friendly activity flags ---- */
-let m = readFileSync(manifestPath, "utf8");
-if (!m.includes("android.intent.category.HOME")) {
-  const homeFilter = `
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>`;
-  // insert after the first </intent-filter> (the MAIN/LAUNCHER one)
-  m = m.replace("</intent-filter>", `</intent-filter>${homeFilter}`);
+if (!manifest.includes("android.intent.category.HOME")) {
+  const homeFilter = "\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\" />\n                <category android:name=\"android.intent.category.HOME\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />\n            </intent-filter>";
+  manifest = manifest.replace("</intent-filter>", "</intent-filter>" + homeFilter);
 }
-// stay a single instance, portrait only, and survive config changes like a launcher should
-m = m.replace(/<activity\b([^>]*?)>/, (full, attrs) => {
+manifest = manifest.replace(/<activity\b([^>]*?)>/, (full, attrs) => {
   let a = attrs;
-  const add = (name, value) => {
-    if (!a.includes(name + "=")) a += `
-            ${name}="${value}"`;
-  };
+  const add = (name, value) => { if (!a.includes(name + "=")) a += "\n            " + name + "=\"" + value + "\""; };
   add("android:launchMode", "singleTask");
   add("android:screenOrientation", "portrait");
   add("android:stateNotNeeded", "true");
-  return `<activity${a}>`;
+  return "<activity" + a + ">";
 });
-writeFileSync(manifestPath, m);
+writeFileSync(manifestPath, manifest);
 
-/* ---- 2) Theme: draw edge to edge (the launcher renders its own glass status bar) ---- */
 if (existsSync(stylesPath)) {
-  let s = readFileSync(stylesPath, "utf8");
-  if (!s.includes("android:windowFullscreen")) {
-    s = s.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)/, `$1
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>`);
-    writeFileSync(stylesPath, s);
+  let styles = readFileSync(stylesPath, "utf8");
+  if (!styles.includes("android:windowFullscreen")) {
+    styles = styles.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)/, "$1\n        <item name=\"android:windowFullscreen\">true</item>\n        <item name=\"android:windowLayoutInDisplayCutoutMode\">shortEdges</item>\n        <item name=\"android:navigationBarColor\">@android:color/transparent</item>");
+    writeFileSync(stylesPath, styles);
   }
 }
-console.log("Android project patched: HOME launcher + fullscreen");
 
-/* ---- 3) native plugin: real apps, torch, permissions ---- */
 const dir = "android/app/src/main/java/com/raghav/oneuiglass";
-writeFileSync(`${dir}/Launcher.java`, readFileSync("scripts/Launcher.java"));
-writeFileSync(`${dir}/NotificationService.java`, readFileSync("scripts/NotificationService.java"));
-writeFileSync(`${dir}/MainActivity.java`, `package com.raghav.oneuiglass;
-import android.os.Bundle;
-import com.getcapacitor.BridgeActivity;
-public class MainActivity extends BridgeActivity {
-  @Override public void onCreate(Bundle b) { registerPlugin(Launcher.class); super.onCreate(b); }
-}
-`);
-let x = readFileSync(manifestPath, "utf8");
-if (!x.includes("NotificationService")) {
-  x = x.replace("</application>", `    <service android:name=".NotificationService" android:label="HyperOS Beta notifications" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\
-    </application>`);
-  writeFileSync(manifestPath, x);
-}
-if (!x.includes("<queries>")) {
-  const perms = ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
-    .map((p) => `<uses-permission android:name="android.permission.${p}" />`).join("
-    ");
-  x = x.replace("</manifest>", `    ${perms}
-    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>
-</manifest>`);
-  writeFileSync(manifestPath, x);
-}
-let y = readFileSync(manifestPath, "utf8");
-if (!y.includes("ACCESS_WIFI_STATE")) writeFileSync(manifestPath, y.replace("</manifest>", `    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-</manifest>`));
+writeFileSync(dir + "/Launcher.java", readFileSync("scripts/Launcher.java"));
+writeFileSync(dir + "/NotificationService.java", readFileSync("scripts/NotificationService.java"));
+const mainActivity = [
+  "package com.raghav.oneuiglass;",
+  "import android.os.Bundle;",
+  "import com.getcapacitor.BridgeActivity;",
+  "public class MainActivity extends BridgeActivity {",
+  "  @Override public void onCreate(Bundle b) { registerPlugin(Launcher.class); super.onCreate(b); }",
+  "}"
+].join("\n");
+writeFileSync(dir + "/MainActivity.java", mainActivity);
 
-const z = readFileSync(manifestPath, "utf8");
-if (!z.includes("REQUEST_IGNORE_BATTERY")) writeFileSync(manifestPath, z.replace("</manifest>", `    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-</manifest>`));
+if (!manifest.includes("NotificationService")) {
+  const service = "    <service android:name=\".NotificationService\" android:label=\"HyperOS Beta notifications\" android:permission=\"android.permission.BIND_NOTIFICATION_LISTENER_SERVICE\" android:exported=\"true\"><intent-filter><action android:name=\"android.service.notification.NotificationListenerService\" /></intent-filter></service>";
+  manifest = manifest.replace("</application>", service + "\n    </application>");
+  writeFileSync(manifestPath, manifest);
+}
+if (!manifest.includes("<queries>")) {
+  const perms = ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
+    .map((p) => "<uses-permission android:name=\"android.permission." + p + "\" />").join("\n    ");
+  manifest = manifest.replace("</manifest>", "    " + perms + "\n    <queries><intent><action android:name=\"android.intent.action.MAIN\" /><category android:name=\"android.intent.category.LAUNCHER\" /></intent></queries>\n</manifest>");
+  writeFileSync(manifestPath, manifest);
+}
+if (!manifest.includes("ACCESS_WIFI_STATE")) {
+  manifest = manifest.replace("</manifest>", "    <uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\" />\n</manifest>");
+  writeFileSync(manifestPath, manifest);
+}
+if (!manifest.includes("REQUEST_IGNORE_BATTERY")) {
+  manifest = manifest.replace("</manifest>", "    <uses-permission android:name=\"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\" />\n</manifest>");
+  writeFileSync(manifestPath, manifest);
+}
+console.log("Android project patched: HOME launcher + fullscreen + notification access service");
