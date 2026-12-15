@@ -42,9 +42,9 @@ export default function App() {
     document.documentElement.toggleAttribute("data-low", s.settings.lowEnd);
     document.documentElement.dataset.mode = s.settings.mode;
     r.setProperty("--blur", `${s.settings.blur}px`);
-    r.setProperty("--tint", String(s.settings.tint));
+    r.setProperty("--tint", String(s.settings.tint));\n    r.setProperty("--glass-tint-rgb", s.settings.glassTint);
     r.setProperty("--accent", ACCENTS.find((a) => a.id === s.settings.accent)?.color ?? "#3e91ff");
-  }, [s.settings.mode, s.settings.theme, s.settings.lowEnd, s.settings.blur, s.settings.tint, s.settings.accent]);
+  }, [s.settings.mode, s.settings.theme, s.settings.lowEnd, s.settings.blur, s.settings.tint, s.settings.glassTint, s.settings.accent]);
 
   const wp = getWallpaper(s.settings.wallpaper);
 
