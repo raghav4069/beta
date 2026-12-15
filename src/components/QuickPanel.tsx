@@ -31,6 +31,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const is85 = settings.theme === "oneui85";
   const now = useNow(1000);
   const [items, setItems] = useState(read);
+  const [sizes, setSizes] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
+  const dragged = useRef<string | null>(null);
+  const saveSize = (id: string, value: number) => { const next = { ...sizes, [id]: value }; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
   const [edit, setEdit] = useState(false);
   const [vol, setVol] = useState(50);
   const [dy, setDy] = useState(0);
@@ -163,7 +166,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {edit && (
                   <div className="absolute -top-2 right-0 z-10 flex gap-1">
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
-                    <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
+                    {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}\n                    <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
                   </div>
                 )}
               </div>
