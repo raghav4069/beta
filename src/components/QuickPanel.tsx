@@ -30,6 +30,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [hidden, setHidden] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [actionMenu, setActionMenu] = useState<string | null>(null);
+  const holdTimer = useRef<number | null>(null);
+  const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
+  const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
+  const [actionMenu, setActionMenu] = useState<string | null>(null);
   const longPressTimer = useRef<number | null>(null);
   const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
   const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
@@ -62,7 +66,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   );
   const verticalSlider = (value:number,set:(n:number)=>void,Icon:typeof Sun,label:string) => (
     <div className="oxygen-vertical-slider">
-      <Icon size={18}/>
+      <span className="oxygen-slider-icon"><Icon size={20}/></span>
       <div className="oxygen-vertical-range-wrap"><input aria-label={label} type="range" min="10" max="100" value={value} onChange={e=>set(+e.target.value)} className="oxygen-vertical-range" style={{"--fill":((value-10)/90*100)+"%","--quick-accent":quickAccent} as React.CSSProperties}/></div>
       <span className="oxygen-slider-percent">{Math.round(value)}%</span>
     </div>
@@ -82,15 +86,26 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     else if (!fromExpanded && !inTray) setExpanded(v=>v.includes(id)?v:[...v,id]);
   };
   const renderSmall = (t:Toggle) => (
-    <button key={t.id} onPointerDown={e=>{if(edit)tileDrag.current={id:t.id,x:e.clientX,y:e.clientY,fromExpanded:false};}} onPointerUp={e=>finishTileDrag(t.id,e)} onClick={()=>{if(tileMoved.current){tileMoved.current=false;return;}toggleAction(t.id,t.panel);}} className="oxygen-small-toggle">
-      <span className={circle((t.id==="airplane" && !!live.airplane)||(t.id==="location" && !!live.location))}><t.Icon size={19}/></span>
-      <span>{t.label}</span>
-      {edit && <span className="oxygen-edit-remove" onClick={e=>{e.stopPropagation();setHidden(v=>[...v,t.id]);}}>Remove</span>}
-    </button>
+    <div key={t.id} className="oxygen-tile-wrap">
+      <button
+        onContextMenu={e=>{if(edit){e.preventDefault();setActionMenu(t.id);}}}
+        onPointerDown={e=>{if(edit){tileDrag.current={id:t.id,x:e.clientX,y:e.clientY,fromExpanded:false};holdTimer.current=window.setTimeout(()=>setActionMenu(t.id),520);}}}
+        onPointerUp={e=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);finishTileDrag(t.id,e);}}
+        onPointerCancel={()=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);}}
+        onClick={()=>{if(actionMenu===t.id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(t.id,t.panel);}}
+        className="oxygen-small-toggle">
+        <span className={circle((t.id==="airplane" && !!live.airplane)||(t.id==="location" && !!live.location))}><t.Icon size={19}/></span>
+        <span>{t.label}</span>
+      </button>
+      {edit && actionMenu===t.id && <div className="oxygen-tile-actions">
+        <button onClick={()=>{setHidden(v=>[...v,t.id]);setActionMenu(null);}}>Remove</button>
+        <button onClick={()=>{setExpanded(v=>v.includes(t.id)?v:[...v,t.id]);setActionMenu(null);}}>Move out</button>
+      </div>}
+    </div>
   );
 
   return (
-    <div className="absolute z-50" style={{width:settings.panelWidth+"%",height:settings.panelHeight+"%",left:(100-settings.panelWidth)/2+"%",top:settings.panelTop+"%",visibility:open?"visible":"hidden",transition:"visibility 0s "+(open?"0s":"0.25s")}} aria-hidden={!open}>
+    <div className="absolute z-50" style={{width:settings.panelWidth+"%",height:settings.panelHeight+"%",left:(100-settings.panelWidth)/2+"%",top:settings.panelTop+"%",visibility:open?"visible":"hidden","--quick-accent":quickAccent,transition:"visibility 0s "+(open?"0s":"0.25s")}} aria-hidden={!open}>
       <div className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col overflow-hidden px-4 pb-5 pt-10" style={{transform:open?"translateY("+dy+"px)":"translateY(-100%)",transition:dy?"none":"transform .25s ease-out","--quick-accent":quickAccent} as React.CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(moved.current){e.stopPropagation();moved.current=false;}}}>
         <div data-panel-handle className="mb-4 flex shrink-0 items-center gap-2">
           <div className="min-w-0 flex-1 leading-none"><div className="text-[30px] font-semibold tracking-tight">{fmtTime(now)}</div><div className="mt-2 text-[12px] text-white/60">{fmtDate(now)}</div></div>
