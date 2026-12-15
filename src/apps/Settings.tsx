@@ -227,18 +227,39 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
 
     case "wallpaper":
       return (
-        <div className="grid grid-cols-3 gap-3">
-          <Look />
-          {WALLPAPERS.map((w) => (
-            <button key={w.id} onClick={() => set({ wallpaper: w.id })} className="press relative aspect-[9/16] overflow-hidden rounded-[20px]" style={{ background: w.css, boxShadow: st.wallpaper === w.id ? "0 0 0 3px #fff" : "0 0 0 1px rgba(255,255,255,0.15)" }}>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-left text-[11px]">{w.name}</span>
-              {st.wallpaper === w.id && (
-                <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-white text-black">
-                  <Check size={14} strokeWidth={3} />
-                </span>
+        <div className="space-y-4">
+          <Group title="Custom wallpaper">
+            <div className="p-3">
+              <label className="glass-soft flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-4 text-[14px]">
+                <ImageIcon size={18} /> Choose from Gallery
+                <input className="hidden" type="file" accept="image/*" onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  if (!file) return;
+                  if (file.size > 3 * 1024 * 1024) { toast("Choose an image smaller than 3 MB"); e.currentTarget.value = ""; return; }
+                  const reader = new FileReader();
+                  reader.onload = () => { if (typeof reader.result === "string") { set({ customWallpaper: reader.result }); toast("Custom wallpaper applied"); } };
+                  reader.onerror = () => toast("Could not read this image");
+                  reader.readAsDataURL(file);
+                }} />
+              </label>
+              {st.customWallpaper && (
+                <div className="mt-3 flex items-center gap-3">
+                  <img src={st.customWallpaper} alt="Custom wallpaper preview" className="h-24 w-16 rounded-xl object-cover" />
+                  <div className="min-w-0 flex-1 text-[12px] text-white/65">Your photo is saved on this device.</div>
+                  <button className="glass-soft rounded-full px-3 py-2 text-[12px]" onClick={() => set({ customWallpaper: null })}>Remove</button>
+                </div>
               )}
-            </button>
-          ))}
+            </div>
+          </Group>
+          <div className="grid grid-cols-3 gap-3">
+            <Look />
+            {WALLPAPERS.map((w) => (
+              <button key={w.id} onClick={() => set({ wallpaper: w.id, customWallpaper: null })} className="press relative aspect-[9/16] overflow-hidden rounded-[20px]" style={{ background: w.css, boxShadow: st.wallpaper === w.id && !st.customWallpaper ? "0 0 0 3px #fff" : "0 0 0 1px rgba(255,255,255,0.15)" }}>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-left text-[11px]">{w.name}</span>
+                {st.wallpaper === w.id && !st.customWallpaper && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-white text-black"><Check size={14} strokeWidth={3} /></span>}
+              </button>
+            ))}
+          </div>
         </div>
       );
 
