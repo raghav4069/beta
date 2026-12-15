@@ -46,3 +46,12 @@ Use official Samsung documentation as the primary source for interaction pattern
 ## Important
 
 This is an independent branch and is not yet a finished APK. Do not advertise exact pixel parity with Samsung's proprietary One UI 8 firmware. The goal is a close, polished, functional third-party recreation within Android 10's supported APIs.
+
+
+## Version 0.1 implementation status
+
+- Added the first One UI 8-inspired visual pass for the existing launcher theme: rounded icon treatment, a more restrained dock/search surface, and a refined drawer surface with light-mode handling.
+- Updated the Android APK workflow so pushes to `one-ui-8-replica` can build an APK independently of `main`.
+- APK artifact name: `OneUI8-Launcher-v0.1.apk`.
+- This is a first visual milestone, not a complete system replacement. Hidden apps, app drawer search, home gestures, folders/widgets, and the in-app quick panel are inherited from the existing launcher codebase. The real Samsung system notification shade cannot be replaced by an ordinary Android 10 launcher APK.
+- Build status must be confirmed in GitHub Actions before distributing an APK. No APK should be considered tested on the Galaxy J8 until installed and checked on-device.
