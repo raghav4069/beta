@@ -204,6 +204,23 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
     case "display":
       return (
         <>
+          <Group title="Appearance">
+            <div className="grid grid-cols-2 gap-2 p-3">
+              {(["light", "dark"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => set({ mode })}
+                  aria-pressed={st.mode === mode}
+                  className={`glass-btn flex items-center justify-center gap-2 rounded-2xl px-3 py-3 text-[13px] font-semibold capitalize transition-all ${st.mode === mode ? "ring-2 ring-[var(--accent)]" : "opacity-75"}`}
+                >
+                  {mode === "light" ? <Sun size={17} /> : <Moon size={17} />}
+                  {mode} mode
+                  {st.mode === mode && <Check size={14} />}
+                </button>
+              ))}
+            </div>
+            <div className="px-4 pb-3 text-[11px] opacity-65">Light mode uses bright, translucent frosted glass. Dark mode keeps the smoky glass appearance.</div>
+          </Group>
           <div className="glass-strong mb-4 rounded-[28px] p-5">
             <div className="text-[12px] uppercase tracking-wider text-white/55">Preview</div>
             <div className="mt-2 text-[18px] font-medium">Frosted glass</div>
