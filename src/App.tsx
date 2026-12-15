@@ -264,7 +264,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
   const edgeBack = useSwipe({ onRight: goBack, threshold: 50 });
 
   const navPad = 10;
-  const widgetCtx = useMemo(() => ({ openPanel: () => setPanelOpen(true), openApp: (id: string) => openApp(id) }), [openApp]);
+  const widgetCtx = useMemo(() => ({ openPanel: () => { setPanelMode("notifications"); setPanelOpen(true); }, openApp: (id: string) => openApp(id) }), [openApp]);
   const busy = drawerOpen || panelOpen || !!win || !!overlay || !!pinDialog || !!infoId;
 
   const wpBlur = drawerOpen || !!win || overlay === "edit" || overlay === "widgets";
