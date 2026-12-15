@@ -469,3 +469,13 @@ textarea {
 .quick-panel-shell .glass { -webkit-backdrop-filter: blur(min(var(--blur), 8px)) saturate(1.2); backdrop-filter: blur(min(var(--blur), 8px)) saturate(1.2); }
 .quick-panel-shell .glass-soft { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .drawer-categories { display: none !important; }
+
+
+/* Finger resize handle on every home-screen widget. */
+.widget-resize-handle { position:absolute; right:3px; bottom:3px; z-index:8; width:24px; height:24px; border-radius:8px; border:2px solid rgba(255,255,255,.82); background:rgba(20,28,42,.72); touch-action:none; cursor:nwse-resize; }
+.widget-resize-handle::before,.widget-resize-handle::after { content:""; position:absolute; right:5px; bottom:5px; width:8px; height:2px; border-radius:2px; background:white; transform:rotate(-45deg); }
+.widget-resize-handle::after { right:5px; bottom:9px; width:5px; }
+/* Compact quick-panel tiles show their icon only, never clipped ellipses. */
+.quick-item-compact > button { min-height:58px; justify-content:center; padding:8px; }
+.quick-item-compact > button > span:not(:first-child) { display:none; }
+.quick-item-compact > button > span:first-child { margin:0 auto; }
