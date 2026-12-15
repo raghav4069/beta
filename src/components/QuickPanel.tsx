@@ -3,7 +3,7 @@ import { BatteryLow, Bell, BellOff, Bluetooth, ChevronUp, Flashlight, MapPin, Mi
 import { Native } from "../native";
 import { setQuick, useStore } from "../store";
 import { fmtDate, fmtTime, useNow } from "../hooks";
-import { NOTIFS } from "../data/notifs";
+
 
 interface Props { open: boolean; mode: "controls" | "notifications"; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
 
@@ -41,7 +41,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const moved = useRef(false);
   const save = (v: string[]) => { setItems(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 
-  const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});
+  const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});\n  const [notifications, setNotifications] = useState<{ id: string; app: string; title: string; body: string; time: string; packageName: string }[]>([]);\n  const [notificationAccess, setNotificationAccess] = useState(false);\n  const [notifError, setNotifError] = useState("");
   useEffect(() => {
     if (!open) return;
     const refresh = () => run(Native.status().then((r) => { setLive(r); setVol(10 + r.volume * 90); }));
@@ -195,25 +195,34 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             <Bell size={17} className="text-white/75" />
           </div>
           <div className="mb-3 text-[10px] text-white/55">{fmtDate(now)}</div>
-          {NOTIFS.length ? (
+          {!notificationAccess ? (
+            <div className="notification-empty flex flex-1 flex-col items-center justify-center rounded-[22px] px-4 py-5 text-center">
+              <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/10"><Bell size={22} className="text-white/75" /></span>
+              <div className="text-[13px] font-medium">Allow notification access</div>
+              <div className="mt-2 text-[11px] leading-relaxed text-white/60">Android requires you to enable notification access for HyperOS Beta. New notifications will appear here after permission is enabled.</div>
+              <button onClick={() => Native.notificationAccess().catch(() => setNotifError("Could not open notification access settings."))} className="mt-4 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[12px] font-semibold text-white">Enable notification access</button>
+            </div>
+          ) : notifications.length ? (
             <div className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto" style={{ touchAction: "pan-y" }}>
-              {NOTIFS.map((n) => (
-                <div key={n.id} className="notification-empty rounded-[18px] p-2.5">
-                  <div className="mb-1 text-[10px] font-semibold">{n.app} · {n.time}</div>
+              {notifications.map((n) => (
+                <button key={n.id} onClick={() => n.packageName && Native.open({ id: n.packageName }).catch(() => {})} className="notification-empty block w-full rounded-[18px] p-3 text-left">
+                  <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-semibold"><span className="truncate">{n.app}</span><span className="shrink-0 text-white/50">{n.time}</span></div>
                   <div className="text-[12px] font-medium">{n.title}</div>
-                  <div className="mt-1 text-[10px] text-white/65">{n.body}</div>
-                </div>
+                  {n.body && <div className="mt-1 line-clamp-3 text-[11px] text-white/65">{n.body}</div>}
+                </button>
               ))}
             </div>
           ) : (
             <div className="notification-empty flex flex-1 flex-col items-center justify-center rounded-[22px] px-2 py-5 text-center">
               <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/10"><Bell size={22} className="text-white/75" /></span>
               <div className="text-[12px] font-medium">No notifications</div>
-              <div className="mt-1 text-[10px] leading-relaxed text-white/55">You're all caught up.</div>
+              <div className="mt-1 text-[10px] leading-relaxed text-white/55">New Android notifications will appear here.</div>
             </div>
           )}
-          <div className="mt-3 rounded-[16px] bg-black/10 px-2 py-2 text-center text-[9px] leading-relaxed text-white/45">
-            Notification access is not enabled yet. Android notifications remain in the system shade.
+          {notifError && <div className="mt-2 text-center text-[10px] text-red-300">{notifError}</div>}
+          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-white/50">
+            <span>{notifications.length} active</span>
+            <button onClick={() => Native.notificationAccess().catch(() => {})} className="rounded-full bg-white/10 px-3 py-1.5">Notification settings</button>
           </div>
         </section>
       </div>
