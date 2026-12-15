@@ -121,8 +121,8 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
       </button>
     ),
     bluetooth: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left text-[11px]">
-        <span className={circle(false)}><Bluetooth size={17} /></span><span className="font-medium">Bluetooth settings</span>
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="quick-tile oneplus-round-toggle press flex w-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-[18px] px-1 py-1 text-center text-[9px]">
+        <span className={circle(false)}><Bluetooth size={18} /></span><span className="oneplus-toggle-label block w-full">Bluetooth</span>
       </button>
     ),
     brightness: slider(<Sun size={17} />, q.brightness, (n) => { setQuick({ brightness: n }); run(Native.brightness({ level: n / 100 })); }, "Brightness"),
