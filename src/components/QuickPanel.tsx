@@ -33,10 +33,12 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [items, setItems] = useState(read);
   const [sizes, setSizes] = useState<Record<string, number>>(() => { try { const v = JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); return Object.fromEntries(Object.entries(v).map(([k,n]) => [k, typeof n === "number" && n > 5 ? 1 : n])); } catch { return {}; } });
   const dragged = useRef<string | null>(null);
+  const fingerDrag = useRef<{ id: string; x: number; y: number; mode: "move" | "resize" } | null>(null);
   const [tileRows, setTileRows] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-rows") || "{}"); } catch { return {}; } });
   const longPressTimer = useRef<number>(0);
   const saveSize = (id: string, value: number) => { const next = { ...sizes, [id]: Math.max(1, Math.min(5, value)) }; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
   const saveRows = (id: string, value: number) => { const next = { ...tileRows, [id]: Math.max(1, Math.min(6, value)) }; setTileRows(next); try { localStorage.setItem("panel-item-rows", JSON.stringify(next)); } catch { /* ignore */ } };
+  const reorderFinger = (from: string, to: string) => { if (from === to) return; const v = [...items]; const a = v.indexOf(from), b = v.indexOf(to); if (a >= 0 && b >= 0) { v.splice(a, 1); v.splice(b, 0, from); save(v); } };
   const [edit, setEdit] = useState(false);
   const [vol, setVol] = useState(50);
   const [dy, setDy] = useState(0);
@@ -106,7 +108,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const section: Record<string, ReactNode> = {
     wifi: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className="glass hyperos-connect-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className="glass hyperos-connect-tile quick-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
         <span className={circle(live.wifi !== false)}><Wifi size={19} /></span>
         <span className="font-medium">Wi-Fi</span>
         <span className="text-[9px] text-white/65">{live.wifi === false ? "Off" : "Settings"}</span>
@@ -140,7 +142,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         if (name) return run(Native.panel({ name }));
         run(Native.torch({ on: !q.flash }));
         setQuick({ flash: !q.flash });
-      }} className="glass press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px]">
+      }} className="glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-[18px] p-3 text-left text-[10px]">
         <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}><Icon size={17} /></span>
         <span className="min-w-0 truncate">{label}</span>
       </button>
@@ -182,12 +184,26 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 style={{ gridColumn: ["brightness", "volume", "media"].includes(id) ? "span 5" : `span ${Math.max(1, Math.min(5, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 1" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
-                  if (edit || (e.target as HTMLElement).tagName === "INPUT") return;
-                  window.clearTimeout(longPressTimer.current);
-                  longPressTimer.current = window.setTimeout(() => setEdit(true), 520);
+                  if ((e.target as HTMLElement).tagName === "INPUT") return;
+                  if (edit) fingerDrag.current = { id, x: e.clientX, y: e.clientY, mode: "move" };
+                  else { window.clearTimeout(longPressTimer.current); longPressTimer.current = window.setTimeout(() => setEdit(true), 520); }
                 }}
-                onPointerUp={() => window.clearTimeout(longPressTimer.current)}
-                onPointerCancel={() => window.clearTimeout(longPressTimer.current)}
+                onPointerMove={(e) => {
+                  const p = fingerDrag.current;
+                  if (!edit || !p || p.id !== id) return;
+                  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+                  if (Math.abs(dx) + Math.abs(dy) < 22) return;
+                  if (p.mode === "resize") {
+                    if (Math.abs(dx) > 28) { saveSize(id, (sizes[id] ?? 1) + (dx > 0 ? 1 : -1)); p.x = e.clientX; }
+                    if (Math.abs(dy) > 32) { saveRows(id, (tileRows[id] ?? 1) + (dy > 0 ? 1 : -1)); p.y = e.clientY; }
+                  } else {
+                    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-tile-id]");
+                    if (over?.dataset.tileId) reorderFinger(id, over.dataset.tileId);
+                    p.x = e.clientX; p.y = e.clientY;
+                  }
+                }}
+                onPointerUp={() => { fingerDrag.current = null; window.clearTimeout(longPressTimer.current); }}
+                onPointerCancel={() => { fingerDrag.current = null; window.clearTimeout(longPressTimer.current); }}
                 onContextMenu={(e) => { e.preventDefault(); setEdit(true); }}
                 onDragStart={() => { dragged.current = id; }}
                 onDragOver={(e) => { if (edit) e.preventDefault(); }}
@@ -203,12 +219,15 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               >
                 {section[id]}
                 {edit && (
+                  <>
                   <div className="absolute -top-2 right-0 z-10 flex items-center gap-1 rounded-xl bg-black/65 p-1">
                     <button aria-label="Narrower" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveSize(id, (sizes[id] ?? 1) - 1)}><Minus size={12} /></button><button aria-label="Wider" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveSize(id, (sizes[id] ?? 1) + 1)}><Plus size={12} /></button><button aria-label="Shorter" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveRows(id, (tileRows[id] ?? 1) - 1)}><ChevronUp size={12} className="rotate-180" /></button><button aria-label="Taller" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => saveRows(id, (tileRows[id] ?? 1) + 1)}><ChevronUp size={12} /></button>
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
                     {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}
                     <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
                   </div>
+                  <div className="panel-resize-handle" data-nodrag title="Drag to resize" onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); fingerDrag.current = { id, x: e.clientX, y: e.clientY, mode: "resize" }; }} />
+                  </>
                 )}
               </div>
             ))}
