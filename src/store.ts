@@ -135,7 +135,7 @@ function load(): State {
     if (!DRAWER_LAYOUTS.includes(s.settings.drawerLayout)) s.settings.drawerLayout = d.settings.drawerLayout;
     if (s.settings.cols !== 4 && s.settings.cols !== 5) s.settings.cols = 4;
     s.settings.blur = Math.min(48, Math.max(0, Number(s.settings.blur) || 0));
-    s.settings.tint = Math.min(0.75, Math.max(0.05, Number(s.settings.tint) || d.settings.tint));
+    s.settings.tint = Math.min(0.75, Math.max(0.05, Number(s.settings.tint) || d.settings.tint));\n    if (!/^\\d{1,3},\\d{1,3},\\d{1,3}$/.test(s.settings.glassTint) || s.settings.glassTint.split(",").some((v) => Number(v) > 255)) s.settings.glassTint = d.settings.glassTint;
     s.settings.iconScale = Math.min(1.15, Math.max(0.8, Number(s.settings.iconScale) || 1));
     s.pin = typeof s.pin === "string" ? s.pin : null;
     s.dismissed = Array.isArray(s.dismissed) ? s.dismissed : [];
