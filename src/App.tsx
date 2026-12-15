@@ -312,15 +312,16 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
 
       <QuickPanel
         open={panelOpen}
+        mode={panelMode}
         onClose={() => setPanelOpen(false)}
         onSettings={() => launch("settings")}
         onOpenApp={(id) => openApp(id)}
       />
 
       {/* status bar (always on top, pull down for panel) */}
-      <div className="absolute inset-x-0 top-0 z-[60] h-20 touch-none" {...statusSwipe}>
-        <StatusBar />
-      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] h-20"><StatusBar /></div>
+      <div className="absolute left-0 top-0 z-[61] h-12 w-1/2 touch-none" {...controlSwipe} aria-label="Swipe down for Control Centre" />
+      <div className="absolute right-0 top-0 z-[61] h-12 w-1/2 touch-none" {...notificationSwipe} aria-label="Swipe down for notifications" />
 
       {/* menus / sheets */}
       <ContextMenuLayer onOpen={openApp} onInfo={(id) => (drag.closeMenu(), setInfoId(id))} onLockRequest={requestLock} getPage={() => pageRef.current} toast={toast} />
