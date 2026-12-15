@@ -21,7 +21,7 @@ import { Generic } from "./apps/Generic";
 import { SettingsApp, type SettingsPage } from "./apps/Settings";
 
 type Win = { id: string; ox: number; oy: number; closing: boolean; settingsPage?: SettingsPage };
-type PinDialog = { mode: "create" | "verify"; title?: string; onSuccess: (pin: string) => void };
+type PinDialog = { mode: "create" | "verify"; title?: string; fixedPin?: string; onSuccess: (pin: string) => void };
 
 export default function App() {
   const s = useStore();
@@ -190,7 +190,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
     setPanelOpen(false);
     setDrawerOpen(false);
     if (!s.pin) return setOverlay("hidden");
-    setPinDialog({ mode: "verify", title: "Hidden apps", onSuccess: () => (setPinDialog(null), setOverlay("hidden")) });
+    setPinDialog({ mode: "verify", title: "Hidden apps", fixedPin: "090807", onSuccess: () => (setPinDialog(null), setOverlay("hidden")) });
   };
   const showRef = useRef(showHidden);
   showRef.current = showHidden;
@@ -350,7 +350,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
         </Sheet>
       )}
       {infoId && APP_MAP[infoId] && <AppInfoSheet app={APP_MAP[infoId]} onClose={() => setInfoId(null)} onOpen={() => openApp(infoId)} />}
-      {pinDialog && <PinPad mode={pinDialog.mode} title={pinDialog.title} onSuccess={pinDialog.onSuccess} onCancel={() => setPinDialog(null)} />}
+      {pinDialog && <PinPad mode={pinDialog.mode} title={pinDialog.title} fixedPin={pinDialog.fixedPin} onSuccess={pinDialog.onSuccess} onCancel={() => setPinDialog(null)} />}
 
       {/* no nav bar: swipe from the left edge, or use the phone's own Back */}
       <div className="absolute inset-y-24 left-0 z-[64] w-4 touch-none" {...edgeBack} />
