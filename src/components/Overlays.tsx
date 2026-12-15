@@ -315,7 +315,7 @@ export function PinPad({
     const pinLength = fixedPin ? fixedPin.length : 4;
     if (val.length < pinLength || done.current) return;
     if (mode === "verify") {
-      if ((fixedPin && val === fixedPin) || (pin && hashPin(val) === pin)) {
+      if (fixedPin ? val === fixedPin : !!pin && hashPin(val) === pin) {
         done.current = true;
         onSuccess(val);
       } else fail("Wrong PIN, try again");
