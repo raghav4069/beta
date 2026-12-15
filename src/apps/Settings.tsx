@@ -198,13 +198,13 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
           <div className="glass-strong mb-4 rounded-[28px] p-5">
             <div className="text-[12px] uppercase tracking-wider text-white/55">Preview</div>
             <div className="mt-2 text-[18px] font-medium">Frosted glass</div>
-            <div className="text-[13px] text-white/65">Search bar · app drawer · dock · panel · settings</div>
+            <div className="text-[13px] text-white/65">Search bar · app drawer · dock · panel · settings</div>\n            <div className="mt-2 text-[12px] text-white/55">Quick control colour is adjustable separately below.</div>
           </div>
           <Group title="Glass">
             <Slider label="Blur" value={st.blur} min={0} max={48} onChange={(v) => set({ blur: v })} fmt={(v) => `${v}px`} />
             <Slider label="Tint" value={Math.round(st.tint * 100)} min={5} max={75} onChange={(v) => set({ tint: v / 100 })} fmt={(v) => `${v}%`} />
           </Group>
-          <Group title="Accent colour">
+          <Group title="Quick control colour">\n            <div className="flex flex-wrap gap-3.5 p-4">\n              {ACCENTS.map((a) => (\n                <button key={a.id} onClick={() => set({ quickAccent: a.id })} aria-label={`Quick controls ${a.name}`} className="press grid h-11 w-11 place-items-center rounded-full ring-2 ring-offset-2 ring-offset-transparent" style={{ background:a.color, ["--tw-ring-color" as string]:st.quickAccent===a.id?"#fff":"transparent" }}>{st.quickAccent===a.id&&<Check size={18} color="#fff" strokeWidth={3}/>}</button>\n              ))}\n            </div>\n          </Group>\n          <Group title="Accent colour">
             <div className="flex flex-wrap gap-3.5 p-4">
               {ACCENTS.map((a) => (
                 <button
