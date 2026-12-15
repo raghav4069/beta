@@ -94,11 +94,12 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     setDy(0);
   };
 
-  const circle = (on: boolean) => `grid h-12 w-12 place-items-center rounded-full ${on ? "bg-white text-neutral-900" : "bg-white/15"}`;
+  const circle = (on: boolean) => `grid h-14 w-14 shrink-0 place-items-center rounded-[21px] ${on ? "bg-white text-neutral-900" : "bg-white/15"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
     <div className="oxygen-slider-card flex min-h-[68px] items-center gap-4 rounded-[26px] px-4 py-3">
       {icon}
       <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range oxygen-range" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
+      <span className="min-w-9 text-right text-[13px] font-semibold tabular-nums">{Math.round(value)}%</span>
     </div>
   );
 
