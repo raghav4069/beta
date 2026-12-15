@@ -527,3 +527,66 @@ textarea {
   background: white;
   transform: rotate(-45deg);
 }
+
+
+/* One UI Glass: OxygenOS-inspired Control Center skin. Layout and tile editing stay intact. */
+.oneplus-control-center {
+  background: rgba(17, 23, 33, .82);
+  color: #f7f9fd;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+.oneplus-control-center .quick-controls-pane {
+  background:
+    radial-gradient(130% 70% at 50% 0%, rgba(83,139,220,.17), transparent 70%),
+    linear-gradient(180deg, rgba(20,28,41,.24), rgba(9,14,22,.20));
+}
+.oneplus-control-center .quick-tile {
+  min-height: 58px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(226,234,246,.105);
+  color: #f7f9fd;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 5px 14px rgba(0,0,0,.12);
+  transition: background .18s ease, transform .18s ease;
+}
+.oneplus-control-center .oneplus-tile-on,
+.oneplus-control-center .oneplus-connect-on {
+  background: linear-gradient(145deg, #3988f5, #1764d7) !important;
+  border-color: rgba(160,199,255,.35);
+  color: #fff;
+}
+.oneplus-control-center .oneplus-tile-off,
+.oneplus-control-center .oneplus-connect-off,
+.oneplus-control-center .oneplus-connect-neutral {
+  background: rgba(228,235,246,.12) !important;
+  border-color: rgba(255,255,255,.12);
+  color: #f3f6fb;
+}
+.oneplus-control-center .oneplus-control-slider {
+  min-height: 54px;
+  border-radius: 20px;
+  background: rgba(225,233,245,.12);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.oneplus-control-center input[type="range"].glass-range::-webkit-slider-runnable-track {
+  height: 7px;
+  background: linear-gradient(to right, #3988f5 var(--fill, 50%), rgba(255,255,255,.22) var(--fill, 50%));
+}
+.oneplus-control-center .quick-notifications-pane {
+  background: linear-gradient(180deg, rgba(26,35,49,.28), rgba(10,15,24,.22));
+}
+.oneplus-control-center .notification-empty {
+  background: rgba(226,234,246,.10);
+  border: 1px solid rgba(255,255,255,.10);
+}
+.oneplus-control-center .quick-item-compact .quick-tile {
+  border-radius: 18px;
+  padding: 7px;
+}
+[data-low] .oneplus-control-center {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(17,23,33,.96);
+}
