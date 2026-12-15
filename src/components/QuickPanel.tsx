@@ -100,9 +100,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const circle = (on: boolean) => `grid h-10 w-10 shrink-0 place-items-center rounded-full ${on ? "hyperos-toggle-on bg-white text-neutral-900" : "bg-white/15 text-white"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
-    <div className="glass oneplus-control-slider flex items-center gap-2 rounded-[18px] px-2.5 py-2">
-      {icon}
-      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range min-w-0" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
+    <div className="glass oneplus-control-slider oneplus-vertical-slider flex flex-col items-center justify-between rounded-[22px] px-2.5 py-3">
+      <span className="oneplus-slider-icon">{icon}</span>
+      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range oneplus-range-vertical" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
+      <span className="text-[9px] text-white/75">{label === "Brightness" ? "Bright" : "Volume"}</span>
     </div>
   );
 
@@ -124,14 +125,23 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     brightness: slider(<Sun size={17} />, q.brightness, (n) => { setQuick({ brightness: n }); run(Native.brightness({ level: n / 100 })); }, "Brightness"),
     volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     media: (
-      <div className="glass flex flex-wrap items-center justify-around gap-1 rounded-[20px] p-2">
-        <span className="w-full text-[10px] text-white/65">Media</span>
-        {([[ "previous", SkipBack ], [ "toggle", Play ], [ "next", SkipForward ]] as const).map(([key, Icon]) => (
-          <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-9 w-9 place-items-center">
-            <Icon size={18} fill="currentColor" />
-          </button>
-        ))}
-        <button onClick={() => run(Native.panel({ name: "SOUND_SETTINGS" }))} className="glass-soft rounded-full px-2 py-1.5 text-[9px]">Output</button>
+      <div className="glass oneplus-media-card flex min-h-[150px] items-center gap-3 rounded-[24px] p-3">
+        <div className="oneplus-album-art grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[17px]"><Play size={26} fill="currentColor" /></div>
+        <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch">
+          <div className="min-w-0">
+            <div className="text-[9px] text-white/60">NOW PLAYING</div>
+            <div className="mt-1 truncate text-[13px] font-semibold">Media session</div>
+            <div className="truncate text-[10px] text-white/65">Connect a music app</div>
+          </div>
+          <div className="flex items-center gap-1">
+            {([[ "previous", SkipBack ], [ "toggle", Play ], [ "next", SkipForward ]] as const).map(([key, Icon]) => (
+              <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-8 w-8 place-items-center rounded-full bg-white/10">
+                <Icon size={15} fill="currentColor" />
+              </button>
+            ))}
+            <button onClick={() => run(Native.panel({ name: "SOUND_SETTINGS" }))} aria-label="Audio output" className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-white/10"><Volume2 size={14}/></button>
+          </div>
+        </div>
       </div>
     ),
   };
@@ -175,13 +185,13 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             <button onClick={() => setEdit(!edit)} aria-label="Edit controls" className="glass-soft grid h-8 w-8 place-items-center rounded-full">{edit ? <CheckCircle2 size={15} /> : <Pencil size={15} />}</button>
             <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-8 w-8 place-items-center rounded-full"><Settings size={15} /></button>
           </div>
-          <div data-panel-scroll className="no-scrollbar min-h-0 flex-1 grid grid-cols-5 content-start gap-2 overflow-y-auto pb-3" style={{ touchAction: edit ? "none" : "pan-y", gridAutoRows: "minmax(58px, auto)", gridAutoFlow: "row dense" }}>
+          <div data-panel-scroll className="no-scrollbar oneplus-control-grid min-h-0 flex-1 grid grid-cols-4 content-start gap-2 overflow-y-auto pb-3" style={{ touchAction: edit ? "none" : "pan-y", gridAutoRows: "minmax(58px, auto)", gridAutoFlow: "row dense" }}>
             {shown.map((id, i) => (
               <div
                 key={id}
                 data-tile-id={id}
                 className={`relative min-w-0 min-h-0 ${((sizes[id] ?? 1) === 1 && (tileRows[id] ?? 1) === 1 && !["brightness", "volume", "media"].includes(id)) ? "quick-item-compact" : ""}`}
-                style={{ gridColumn: ["brightness", "volume", "media"].includes(id) ? "span 5" : `span ${Math.max(1, Math.min(5, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume", "media"].includes(id) ? "span 1" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
+                style={{ gridColumn: id === "media" ? "span 2" : ["brightness", "volume"].includes(id) ? "span 1" : ["wifi", "bluetooth"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume"].includes(id) ? "span 2" : id === "media" ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
                   if ((e.target as HTMLElement).tagName === "INPUT") return;
