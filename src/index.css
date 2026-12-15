@@ -416,3 +416,30 @@ textarea {
 [data-low] .anim-page, [data-low] .anim-pop, [data-low] .anim-win-open, [data-low] .anim-win-close { animation-duration: 0.12s !important; }
 [data-low] *, [data-low] *::before, [data-low] *::after { transition-duration: 0.12s !important; }
 [data-low] .blur-3xl, [data-low] [style*="backdrop-filter"] { filter: none !important; }
+
+
+/* Gaming Mode: keep the wallpaper visible without expensive live blur. */
+[data-game] .glass,
+[data-game] .glass-strong,
+[data-game] .glass-soft {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(0,0,0,.64) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.13) !important;
+}
+[data-game] .drawer,
+[data-game] .quick-panel,
+[data-game] .toggle-card,
+[data-game] .settings-root {
+  background: rgba(0,0,0,.78) !important;
+}
+[data-game] .blur-3xl { display:none !important; }
+[data-game] .anim-page,
+[data-game] .anim-pop,
+[data-game] .anim-win-open,
+[data-game] .anim-win-close,
+[data-game] * {
+  animation-duration: .12s !important;
+  transition-duration: .12s !important;
+}
+[data-game] .toggle-card { grid-template-columns: repeat(2,minmax(0,1fr)); }
