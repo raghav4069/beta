@@ -61,7 +61,7 @@ public class NotificationService extends NotificationListenerService {
   static JSArray snapshot() {
     JSArray result = new JSArray();
     synchronized (ACTIVE) {
-      for (JSObject item : ACTIVE.values()) result.put(new JSObject(item.toString()));
+      for (JSObject item : ACTIVE.values()) result.put(item);
     }
     return result;
   }
