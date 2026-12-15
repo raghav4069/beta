@@ -18,7 +18,7 @@ const TOGGLES: [string, string, typeof Wifi, string?][] = [
   ["nfc", "NFC", Nfc, "NFC_SETTINGS"],
 ];
 const SECTIONS = ["media", "brightness", "volume", "wifi", "sound", "bluetooth", ...TOGGLES.map((t) => t[0])];
-const KEY = "panel-layout";
+const KEY = "panel-layout-os16";
 const ORDER85 = ["media", "brightness", "volume", "wifi", "sound", ...TOGGLES.map((t) => t[0]), "bluetooth"];
 const read = (): string[] => {
   try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return [...new Set(v.flatMap((x) => x === "connect" ? ["wifi", "bluetooth"] : x === "toggles" ? TOGGLES.map((t) => t[0]) : [x]).filter((x) => SECTIONS.includes(x)))]; } catch { /* first run */ }
