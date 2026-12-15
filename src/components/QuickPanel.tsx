@@ -153,6 +153,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               <button className="oxygen-position-done" onClick={()=>setPositioning(null)}>Done</button>
             </div>}
             {edit && <div className="glass-soft mt-4 rounded-2xl p-3"><div className="mb-2 text-[12px] font-semibold">Hidden quick settings</div>{hidden.length===0?<div className="text-[11px] opacity-60">No hidden tiles</div>:hidden.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onClick={()=>setHidden(v=>v.filter(x=>x!==id))} className="mr-2 mb-2 rounded-full bg-white/10 px-3 py-2 text-[11px]">+ {t.label}</button>:null;})}</div>}
+            </div>
           </section> : <section className="no-scrollbar h-full overflow-y-auto" style={{touchAction:"pan-y"}}>
             <div className="mb-3 flex items-center gap-2 text-[14px] font-semibold"><Bell size={17}/> Notifications</div>
             {!notificationReady&&!notificationError&&<div className="rounded-2xl bg-white/[.06] p-3 text-[12px] text-white/60">Checking notification access…</div>}
