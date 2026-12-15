@@ -56,7 +56,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const down = (e: PE) => {
     moved.current = false;
-    if ((e.target as HTMLElement).tagName !== "INPUT") start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    const target = e.target as HTMLElement;
+    if (!target.closest("[data-panel-handle]")) return;
+    if (target.tagName !== "INPUT") start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
   };
   const move = (e: PE) => {
     const s = start.current;
@@ -147,7 +149,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); moved.current = false; } }}
       >
         <section className="quick-controls-pane flex h-full w-full min-w-0 flex-col px-4 pb-5 pt-9" style={{ display: mode === "controls" ? "flex" : "none" }}>
-          <div className="mb-3 flex items-center gap-1">
+          <div data-panel-handle className="mb-3 flex items-center gap-1">
             <div className="min-w-0 flex-1">
               <div className="text-[22px] font-light leading-tight">{fmtTime(now)}</div>
               <div className="truncate text-[10px] text-white/65">{fmtDate(now)}</div>
@@ -155,7 +157,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             <button onClick={() => setEdit(!edit)} aria-label="Edit controls" className="glass-soft grid h-8 w-8 place-items-center rounded-full">{edit ? <CheckCircle2 size={15} /> : <Pencil size={15} />}</button>
             <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-8 w-8 place-items-center rounded-full"><Settings size={15} /></button>
           </div>
-          <div className="no-scrollbar min-h-0 flex-1 grid grid-cols-2 content-start gap-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
+          <div data-panel-scroll className="no-scrollbar min-h-0 flex-1 grid grid-cols-2 content-start gap-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
             {shown.map((id, i) => (
               <div
                 key={id}
@@ -190,7 +192,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         </section>
 
         <section className="quick-notifications-pane flex h-full w-full min-w-0 flex-col px-4 pb-5 pt-9" style={{ display: mode === "notifications" ? "flex" : "none" }}>
-          <div className="mb-3 flex items-center justify-between gap-1">
+          <div data-panel-handle className="mb-3 flex items-center justify-between gap-1">
             <div className="text-[16px] font-medium">Notifications</div>
             <Bell size={17} className="text-white/75" />
           </div>
@@ -203,7 +205,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               <button onClick={() => Native.notificationAccess().catch(() => setNotifError("Could not open notification access settings."))} className="mt-4 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[12px] font-semibold text-white">Enable notification access</button>
             </div>
           ) : notifications.length ? (
-            <div className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto" style={{ touchAction: "pan-y" }}>
+            <div data-panel-scroll className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto" style={{ touchAction: "pan-y" }}>
               {notifications.map((n) => (
                 <button key={n.id} onClick={() => n.packageName && Native.open({ id: n.packageName }).catch(() => {})} className="notification-empty block w-full rounded-[18px] p-3 text-left">
                   <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-semibold"><span className="truncate">{n.app}</span><span className="shrink-0 text-white/50">{n.time}</span></div>
