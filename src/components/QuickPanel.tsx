@@ -166,7 +166,8 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {edit && (
                   <div className="absolute -top-2 right-0 z-10 flex gap-1">
                     {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
-                    {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}\n                    <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
+                    {i < shown.length - 1 && <button aria-label="Move down" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i + 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} className="rotate-180" /></button>}
+                    <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
                   </div>
                 )}
               </div>
