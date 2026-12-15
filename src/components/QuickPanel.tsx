@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
-import { BatteryLow, BellOff, Bluetooth, ChevronUp, Flashlight, MapPin, Minus, Nfc, Pencil, Plane, Play, Plus, RotateCw, Settings, SkipBack, SkipForward, Sun, Volume2, Wifi, ArrowUpDown } from "lucide-react";
+import { BatteryLow, Bell, BellOff, Bluetooth, ChevronUp, Flashlight, MapPin, Minus, Nfc, Pencil, Plane, Play, Plus, RotateCw, Settings, SkipBack, SkipForward, Sun, Volume2, Wifi, ArrowUpDown, CheckCircle2 } from "lucide-react";
 import { Native } from "../native";
 import { setQuick, useStore } from "../store";
 import { fmtDate, fmtTime, useNow } from "../hooks";
+import { NOTIFS } from "../data/notifs";
 
 interface Props { open: boolean; onClose: () => void; onSettings: () => void; onOpenApp: (id: string) => void }
 
@@ -35,10 +36,8 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   const [dy, setDy] = useState(0);
   const start = useRef<{ y: number; x: number; t: number } | null>(null);
   const moved = useRef(false);
-
   const save = (v: string[]) => { setItems(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 
-  /* quiet refresh every 5s while open; skipped when the phone is struggling */
   const [live, setLive] = useState<{ wifi?: boolean; airplane?: boolean; location?: boolean }>({});
   useEffect(() => {
     if (!open) return;
@@ -54,7 +53,6 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
     return () => window.clearInterval(t);
   }, [open]);
 
-  /* drag up anywhere: the panel follows the finger */
   const down = (e: PE) => {
     moved.current = false;
     if ((e.target as HTMLElement).tagName !== "INPUT") start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
@@ -74,60 +72,60 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
     start.current = null;
     if (s && moved.current) {
       const d = s.y - e.clientY;
-      if (d > 80 || d / (performance.now() - s.t) > 0.3) { setEdit(false); onClose(); }
+      if (d > 110 || d / (performance.now() - s.t) > 0.45) { setEdit(false); onClose(); }
     }
     setDy(0);
   };
 
-  const circle = (on: boolean) => `grid h-12 w-12 place-items-center rounded-full ${on ? "bg-white text-neutral-900" : "bg-white/15"}`;
+  const circle = (on: boolean) => `grid h-10 w-10 shrink-0 place-items-center rounded-full ${on ? "hyperos-toggle-on" : "bg-white/15 text-white"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-2">
+    <div className="glass flex items-center gap-2 rounded-[18px] px-2.5 py-2">
       {icon}
-      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
+      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range min-w-0" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
     </div>
   );
 
   const section: Record<string, ReactNode> = {
     connect: (
-      <div className="grid grid-cols-2 gap-3">
-        {([["Wi-Fi", Wifi, "WIFI_SETTINGS"], ["Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS"]] as const).map(([label, Icon, name]) => (
-          <button key={name} onClick={() => run(Native.panel({ name }))} className="glass press flex items-center gap-3 rounded-full p-2 text-[13px]">
-            <span className={circle(name !== "WIFI_SETTINGS" || live.wifi !== false)}><Icon size={22} /></span>{label}
-          </button>
-        ))}
+      <div className="grid grid-cols-2 gap-2">
+        {([[ "Wi-Fi", Wifi, "WIFI_SETTINGS" ], [ "Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS" ]] as const).map(([label, Icon, name]) => {
+          const active = name === "WIFI_SETTINGS" ? live.wifi !== false : true;
+          return (
+            <button key={name} onClick={() => run(Native.panel({ name }))} className={`hyperos-connect-tile ${active ? "" : "inactive"} press flex min-w-0 flex-col items-start gap-2 rounded-[20px] p-2.5 text-left text-[11px]`}>
+              <span className={circle(active)}><Icon size={19} /></span>
+              <span className="font-medium">{label}</span>
+              <span className="truncate text-[9px] text-white/65">{active ? "On" : "Off"}</span>
+            </button>
+          );
+        })}
       </div>
     ),
-    brightness: slider(<Sun size={20} />, q.brightness, (n) => setQuick({ brightness: n }), "Brightness"),
-    volume: slider(<Volume2 size={20} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
+    brightness: slider(<Sun size={17} />, q.brightness, (n) => setQuick({ brightness: n }), "Brightness"),
+    volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     toggles: (
-      <div className="toggle-card glass grid grid-cols-4 gap-3 rounded-[32px] p-4">
+      <div className="toggle-card glass grid grid-cols-2 gap-x-1 gap-y-3 rounded-[22px] p-3">
         {TOGGLES.filter((t) => items.includes(t[0])).map(([id, label, Icon, name]) => (
-          <button
-            key={id}
-            aria-label={label}
-            onClick={() => {
-              if (edit) return save(items.filter((x) => x !== id));
-              if (name) return run(Native.panel({ name }));
-              run(Native.torch({ on: !q.flash }));
-              setQuick({ flash: !q.flash });
-            }}
-            className="press flex flex-col items-center gap-1 text-[10px]"
-          >
-            <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <Minus size={20} /> : <Icon size={20} />}</span>
-            {label}
+          <button key={id} aria-label={label} onClick={() => {
+            if (edit) return save(items.filter((x) => x !== id));
+            if (name) return run(Native.panel({ name }));
+            run(Native.torch({ on: !q.flash }));
+            setQuick({ flash: !q.flash });
+          }} className="press flex min-w-0 items-center gap-2 text-left text-[10px]">
+            <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <Minus size={17} /> : <Icon size={17} />}</span>
+            <span className="min-w-0 truncate">{label}</span>
           </button>
         ))}
       </div>
     ),
     media: (
-      <div className="glass flex items-center justify-around rounded-[32px] p-4">
-        <span className="text-[12px]">Music</span>
-        {([["previous", SkipBack], ["toggle", Play], ["next", SkipForward]] as const).map(([key, Icon]) => (
-          <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-12 w-16 place-items-center">
-            <Icon size={24} fill="currentColor" />
+      <div className="glass flex flex-wrap items-center justify-around gap-1 rounded-[20px] p-2">
+        <span className="w-full text-[10px] text-white/65">Media</span>
+        {([[ "previous", SkipBack ], [ "toggle", Play ], [ "next", SkipForward ]] as const).map(([key, Icon]) => (
+          <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-9 w-9 place-items-center">
+            <Icon size={18} fill="currentColor" />
           </button>
         ))}
-        <button onClick={() => run(Native.panel({ name: "SOUND_SETTINGS" }))} className="glass-soft rounded-full px-3 py-2 text-[11px]">Media output</button>
+        <button onClick={() => run(Native.panel({ name: "SOUND_SETTINGS" }))} className="glass-soft rounded-full px-2 py-1.5 text-[9px]">Output</button>
       </div>
     ),
   };
@@ -139,8 +137,9 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
 
   return (
     <div className="absolute inset-0 z-50" style={{ visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
+      <div className="absolute inset-0 bg-black/25" onClick={onClose} />
       <div
-        className="glass-strong no-scrollbar absolute inset-0 flex touch-none flex-col gap-3 px-4 pb-10 pt-11"
+        className="quick-panel-shell glass-strong absolute inset-0 flex touch-pan-y"
         style={{ transform: open ? `translateY(${dy}px)` : "translateY(-100%)", transition: dy ? "none" : "transform 0.25s ease-out" }}
         onPointerDown={down}
         onPointerMove={move}
@@ -148,37 +147,58 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
         onPointerCancel={up}
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); moved.current = false; } }}
       >
-        <div className="flex items-center gap-2">
-          <div className="flex-1">
-            <span className="text-[24px]">{fmtTime(now)}</span>
-            <span className="ml-2 text-[13px] text-white/70">{fmtDate(now)}</span>
+        <section className="quick-controls-pane flex h-full w-1/2 min-w-0 flex-col border-r border-white/10 px-2.5 pb-5 pt-9">
+          <div className="mb-3 flex items-center gap-1">
+            <div className="min-w-0 flex-1">
+              <div className="text-[22px] font-light leading-tight">{fmtTime(now)}</div>
+              <div className="truncate text-[10px] text-white/65">{fmtDate(now)}</div>
+            </div>
+            <button onClick={() => setEdit(!edit)} aria-label="Edit controls" className="glass-soft grid h-8 w-8 place-items-center rounded-full">{edit ? <CheckCircle2 size={15} /> : <Pencil size={15} />}</button>
+            <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-8 w-8 place-items-center rounded-full"><Settings size={15} /></button>
           </div>
-          <button onClick={() => setEdit(!edit)} aria-label="Edit panel" className="glass-soft grid h-10 min-w-10 place-items-center rounded-full px-3 text-[13px]">{edit ? "Done" : <Pencil size={18} />}</button>
-          <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-10 w-10 place-items-center rounded-full"><Settings size={18} /></button>
-        </div>
-
-        {shown.map((id, i) => (
-          <div key={id} className="relative">
-            {section[id]}
-            {edit && (
-              <div className="absolute -top-2 right-0 flex gap-1">
-                {i > 0 && (
-                  <button aria-label="Move up" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={16} /></button>
+          <div className="no-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto pb-3" style={{ touchAction: "pan-y" }}>
+            {shown.map((id, i) => (
+              <div key={id} className="relative">
+                {section[id]}
+                {edit && (
+                  <div className="absolute -top-2 right-0 z-10 flex gap-1">
+                    {i > 0 && <button aria-label="Move up" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => { const v = [...items]; const a = v.indexOf(id), b = v.indexOf(shown[i - 1]); [v[a], v[b]] = [v[b], v[a]]; save(v); }}><ChevronUp size={14} /></button>}
+                    <button aria-label="Remove" className="grid h-6 w-6 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={14} /></button>
+                  </div>
                 )}
-                <button aria-label="Remove" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black" onClick={() => save(items.filter((x) => x !== id))}><Minus size={16} /></button>
               </div>
-            )}
-          </div>
-        ))}
-
-        {edit && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {hidden.map((id) => (
-              <button key={id} onClick={() => save([...items, id])} className="glass-soft flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] capitalize"><Plus size={13} />{TOGGLES.find((t) => t[0] === id)?.[1] ?? id}</button>
             ))}
+            {edit && <div className="flex flex-wrap gap-1.5">{hidden.map((id) => <button key={id} onClick={() => save([...items, id])} className="glass-soft flex items-center gap-1 rounded-full px-2 py-1.5 text-[9px]"><Plus size={11} />{TOGGLES.find((t) => t[0] === id)?.[1] ?? id}</button>)}</div>}
           </div>
-        )}
-        <div className="mx-auto mt-auto h-1 w-10 rounded-full bg-white/50" />
+        </section>
+
+        <section className="quick-notifications-pane flex h-full w-1/2 min-w-0 flex-col px-2.5 pb-5 pt-9">
+          <div className="mb-3 flex items-center justify-between gap-1">
+            <div className="text-[16px] font-medium">Notifications</div>
+            <Bell size={17} className="text-white/75" />
+          </div>
+          <div className="mb-3 text-[10px] text-white/55">{fmtDate(now)}</div>
+          {NOTIFS.length ? (
+            <div className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto" style={{ touchAction: "pan-y" }}>
+              {NOTIFS.map((n) => (
+                <div key={n.id} className="notification-empty rounded-[18px] p-2.5">
+                  <div className="mb-1 text-[10px] font-semibold">{n.app} · {n.time}</div>
+                  <div className="text-[12px] font-medium">{n.title}</div>
+                  <div className="mt-1 text-[10px] text-white/65">{n.body}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="notification-empty flex flex-1 flex-col items-center justify-center rounded-[22px] px-2 py-5 text-center">
+              <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/10"><Bell size={22} className="text-white/75" /></span>
+              <div className="text-[12px] font-medium">No notifications</div>
+              <div className="mt-1 text-[10px] leading-relaxed text-white/55">You're all caught up.</div>
+            </div>
+          )}
+          <div className="mt-3 rounded-[16px] bg-black/10 px-2 py-2 text-center text-[9px] leading-relaxed text-white/45">
+            Notification preview only. Android notifications stay in the system shade.
+          </div>
+        </section>
       </div>
     </div>
   );
