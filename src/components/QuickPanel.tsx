@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
-import { BatteryLow, BellOff, Bluetooth, ChevronUp, Flashlight, MapPin, Minus, Nfc, Pencil, Plane, Play, Plus, RotateCw, Settings, SkipBack, SkipForward, Sun, Volume2, Wifi, ArrowUpDown } from "lucide-react";
+import { BatteryLow, Bell, BellOff, Bluetooth, Flashlight, MapPin, Minus, Nfc, Pencil, Plane, Play, Plus, RotateCw, Settings, SkipBack, SkipForward, Sun, Volume2, Wifi, ArrowUpDown } from "lucide-react";
 import { Native } from "../native";
 import { setQuick, useStore } from "../store";
 import { fmtDate, fmtTime, useNow } from "../hooks";
@@ -34,9 +34,17 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
   const [vol, setVol] = useState(50);
   const [dy, setDy] = useState(0);
   const [dragging, setDragging] = useState<string | null>(null);
+  const [tileOrder, setTileOrder] = useState<string[]>(() => { try { const v=JSON.parse(localStorage.getItem("panel-tile-order")||"[]"); return Array.isArray(v)?v:TOGGLES.map(t=>t[0]); } catch { return TOGGLES.map(t=>t[0]); } });
+  const [tileSizes, setTileSizes] = useState<Record<string,number>>(() => { try { return JSON.parse(localStorage.getItem("panel-tile-sizes")||"{}"); } catch { return {}; } });
+  const [selectedTile, setSelectedTile] = useState<string|null>(null);
+  const [notifications, setNotifications] = useState<{id:string;app:string;title:string;text:string;time:number}[]>([]);
+  const [notificationReady, setNotificationReady] = useState(false);
+  const [notificationError, setNotificationError] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [sizes, setSizes] = useState<Record<string, { w: number; h: number }>>(() => { try { return JSON.parse(localStorage.getItem("panel-item-sizes") || "{}"); } catch { return {}; } });
   const resizeItem = (id: string, patch: Partial<{w:number;h:number}>) => { const next = {...sizes, [id]: {...(sizes[id] || {w:100,h:100}), ...patch}}; setSizes(next); try { localStorage.setItem("panel-item-sizes", JSON.stringify(next)); } catch { /* ignore */ } };
+  const saveTileOrder = (v:string[]) => { setTileOrder(v); try { localStorage.setItem("panel-tile-order",JSON.stringify(v)); } catch {} };
+  const resizeTile = (id:string,v:number) => { const next={...tileSizes,[id]:v}; setTileSizes(next); try { localStorage.setItem("panel-tile-sizes",JSON.stringify(next)); } catch {} };
   const start = useRef<{ y: number; x: number; t: number } | null>(null);
   const moved = useRef(false);
 
@@ -49,13 +57,16 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
     let last = performance.now();
     const refresh = () => run(Native.status().then((r) => { setLive(r); setVol(10 + r.volume * 90); }));
     refresh();
+    const loadNotifications = () => Native.notifications().then(r => { setNotifications(r.notifications || []); setNotificationReady(true); setNotificationError(false); }).catch(() => setNotificationError(true));
+    loadNotifications();
+    const n = window.setInterval(loadNotifications, 5000);
     const t = window.setInterval(() => {
       const late = performance.now() - last - 5000;
       last = performance.now();
       if (document.hidden || late > 500 || start.current) return;
       requestAnimationFrame((a) => requestAnimationFrame((b) => { if (b - a < 50) refresh(); }));
     }, 5000);
-    return () => window.clearInterval(t);
+    return () => { window.clearInterval(t); window.clearInterval(n); };
   }, [open]);
 
   /* drag up anywhere: the panel follows the finger */
@@ -105,9 +116,14 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
     volume: slider(<Volume2 size={20} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     toggles: (
       <div className="toggle-card glass grid grid-cols-4 gap-3 rounded-[32px] p-4">
-        {TOGGLES.filter((t) => items.includes(t[0])).map(([id, label, Icon, name]) => (
+        {tileOrder.filter(id => items.includes(id)).map(id => TOGGLES.find(t => t[0] === id)).filter((t): t is (typeof TOGGLES)[number] => !!t).map(([id, label, Icon, name]) => (
           <button
             key={id}
+            draggable={edit}
+            onDragStart={() => setDragging(id)}
+            onDragOver={(e) => { if(edit) e.preventDefault(); }}
+            onDrop={(e) => { e.preventDefault(); if(!edit || !dragging || dragging===id) return; const v=[...tileOrder]; const a=v.indexOf(dragging),b=v.indexOf(id); if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);saveTileOrder(v);} setDragging(null); }}
+            onDragEnd={() => setDragging(null)}
             aria-label={label}
             onClick={() => {
               if (edit) return save(items.filter((x) => x !== id));
@@ -116,9 +132,12 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
               setQuick({ flash: !q.flash });
             }}
             className="press flex flex-col items-center gap-1 text-[10px]"
+            style={{ transform: `scale(${(tileSizes[id] ?? 100)/100})`, opacity: dragging===id ? .45 : 1 }}
           >
-            <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <Minus size={20} /> : <Icon size={20} />}</span>
+            <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <span className="text-[17px]">⠿</span> : <Icon size={20} />}</span>
             {label}
+            {edit && <span className="mt-1 flex gap-1"><span onClick={(e)=>{e.stopPropagation();setSelectedTile(selectedTile===id?null:id);}} className="rounded-full bg-white/15 px-2 py-1">Edit</span><span onClick={(e)=>{e.stopPropagation();save(items.filter(x=>x!==id));}} className="rounded-full bg-white/15 px-2 py-1">Delete</span></span>}
+            {edit && selectedTile===id && <span className="w-20" onClick={e=>e.stopPropagation()}><input aria-label={`${label} size`} type="range" min="70" max="130" value={tileSizes[id]??100} onChange={e=>resizeTile(id,+e.target.value)} /></span>}
           </button>
         ))}
       </div>
@@ -161,34 +180,27 @@ export function QuickPanel({ open, onClose, onSettings }: Props) {
           <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-10 w-10 place-items-center rounded-full"><Settings size={18} /></button>
         </div>
 
-        {shown.map((id, i) => (
-          <div
-            key={id}
-            draggable={edit}
-            onDragStart={() => setDragging(id)}
-            onDragOver={(e) => { if (edit) e.preventDefault(); }}
-            onDrop={(e) => { e.preventDefault(); if (!edit || !dragging || dragging === id) return; const v=[...items]; const a=v.indexOf(dragging), b=v.indexOf(id); if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);} setDragging(null); }}
-            onDragEnd={() => setDragging(null)}
-            className="relative mx-auto transition-all duration-200"
-            style={{ width: `${sizes[id]?.w ?? 100}%`, minHeight: `${sizes[id]?.h ?? 100}px`, opacity: dragging === id ? 0.55 : 1 }}
-          >
-            {section[id]}
-            {edit && (
-              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                <span className="grid h-8 w-8 cursor-grab place-items-center rounded-full bg-white/15" aria-label="Drag to move"><span className="text-[18px] leading-none">⠿</span></span>
-                <button className="glass-soft rounded-full px-3 py-1.5 text-[12px]" onClick={() => setSelectedSize(selectedSize === id ? null : id)}>Edit size</button>
-                <button className="glass-soft rounded-full px-3 py-1.5 text-[12px]" onClick={() => save(items.filter((x) => x !== id))}>Delete</button>
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
+          <section className="no-scrollbar min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Control centre</div>
+            {shown.map((id) => (
+              <div key={id} className="mb-3">
+                {section[id]}
+                {edit && <div className="mt-2 flex items-center justify-center gap-2"><span className="rounded-full bg-white/15 px-2 py-1 text-[15px]">⠿</span><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => setSelectedSize(selectedSize===id?null:id)}>Edit</button><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => save(items.filter(x=>x!==id))}>Delete</button></div>}
+                {edit && selectedSize===id && <div className="glass-soft mt-2 rounded-2xl p-2"><label className="block text-[11px]">Width <input className="w-full" type="range" min="45" max="100" value={sizes[id]?.w??100} onChange={e=>resizeItem(id,{w:+e.target.value})}/></label><label className="block text-[11px]">Height <input className="w-full" type="range" min="80" max="260" value={sizes[id]?.h??100} onChange={e=>resizeItem(id,{h:+e.target.value})}/></label></div>}
               </div>
-            )}
-            {edit && selectedSize === id && (
-              <div className="glass-soft mt-2 rounded-2xl p-3">
-                <label className="flex items-center gap-3 text-[12px]">Width <input className="min-w-0 flex-1" type="range" min="45" max="100" value={sizes[id]?.w ?? 100} onChange={(e) => resizeItem(id,{w:+e.target.value})} /></label>
-                <label className="mt-2 flex items-center gap-3 text-[12px]">Height <input className="min-w-0 flex-1" type="range" min="80" max="260" value={sizes[id]?.h ?? 100} onChange={(e) => resizeItem(id,{h:+e.target.value})} /></label>
-              </div>
-            )}
-          </div>
-        ))}
-
+            ))}
+          </section>
+          <section className="no-scrollbar min-h-0 overflow-y-auto border-l border-white/10 pl-3" style={{touchAction:"pan-y"}}>
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55"><Bell size={14}/> Notifications</div>
+            {!notificationReady && !notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Checking notification access…</div>}
+            {notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Notification access is not available yet.</div>}
+            {notificationReady && notifications.length===0 && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">No recent notifications.</div>}
+            {notifications.map(n=><div key={n.id} className="mb-2 rounded-2xl bg-white/[0.08] p-3"><div className="truncate text-[10px] text-white/50">{n.app.split(".").pop()}</div><div className="mt-1 text-[12px] font-semibold leading-snug">{n.title || "Notification"}</div>{n.text && <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70">{n.text}</div>}</div>)}
+            <button onClick={() => void Native.notificationAccess().catch(()=>setNotificationError(true))} className="glass-soft mt-2 w-full rounded-2xl px-2 py-3 text-[11px]">Enable notification access</button>
+            <button onClick={() => void Native.panel({name:"NOTIFICATION_SETTINGS"})} className="mt-2 w-full rounded-2xl bg-white/[0.06] px-2 py-2 text-[11px] text-white/60">Notification settings</button>
+          </section>
+        </div>
         {edit && (
           <div className="flex flex-wrap justify-center gap-2">
             {hidden.map((id) => (
