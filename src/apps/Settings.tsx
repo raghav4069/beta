@@ -44,7 +44,7 @@ export type SettingsPage =
   | "about"
   | "credits";
 
-const TITLES: Record<SettingsPage, string> = {
+const GLASS_TINTS = [\n  { name: "Graphite", rgb: "16,18,28", color: "#10121c" },\n  { name: "Midnight blue", rgb: "12,31,58", color: "#0c1f3a" },\n  { name: "Ocean", rgb: "8,48,62", color: "#08303e" },\n  { name: "Purple", rgb: "42,24,58", color: "#2a183a" },\n  { name: "Rose", rgb: "58,24,38", color: "#3a1826" },\n  { name: "Forest", rgb: "17,46,34", color: "#112e22" },\n  { name: "Smoke", rgb: "55,58,64", color: "#373a40" },\n];\n\nconst TITLES: Record<SettingsPage, string> = {
   home: "Settings",
   connections: "Connections",
   display: "Display & glass",
@@ -203,7 +203,7 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
             <Slider label="Blur" value={st.blur} min={0} max={48} onChange={(v) => set({ blur: v })} fmt={(v) => `${v}px`} />
             <Slider label="Tint" value={Math.round(st.tint * 100)} min={5} max={75} onChange={(v) => set({ tint: v / 100 })} fmt={(v) => `${v}%`} />
           </Group>
-          <Group title="Accent colour">
+          <Group title="Background tint">\n            <div className="grid grid-cols-4 gap-3 p-4">\n              {GLASS_TINTS.map((t) => (\n                <button key={t.rgb} onClick={() => set({ glassTint: t.rgb })} aria-label={t.name} title={t.name} className="grid place-items-center gap-1.5">\n                  <span className="grid h-10 w-10 place-items-center rounded-full ring-2 ring-offset-2 ring-offset-transparent" style={{ background: t.color, ["--tw-ring-color" as string]: st.glassTint === t.rgb ? "#fff" : "transparent" }}>\n                    {st.glassTint === t.rgb && <Check size={16} color="#fff" strokeWidth={3} />}\n                  </span>\n                  <span className="text-[10px] text-white/70">{t.name}</span>\n                </button>\n              ))}\n            </div>\n          </Group>\n          <Group title="Accent colour">
             <div className="flex flex-wrap gap-3.5 p-4">
               {ACCENTS.map((a) => (
                 <button
@@ -218,7 +218,7 @@ function Page({ page, go, onCreatePin, toast }: { page: SettingsPage; go: (p: Se
               ))}
             </div>
           </Group>
-          <button onClick={() => set({ blur: 24, tint: 0.38 })} className="glass-soft glass-btn mx-auto flex items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px]">
+          <button onClick={() => set({ blur: 24, tint: 0.38, glassTint: "16,18,28" })} className="glass-soft glass-btn mx-auto flex items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px]">
             <RotateCcw size={15} /> Reset glass
           </button>
         </>
