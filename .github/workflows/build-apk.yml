@@ -3,7 +3,7 @@ name: Build Android APK
 # Runs on every push to main, and whenever you press "Run workflow" in the Actions tab.
 on:
   push:
-    branches: [main]
+    branches: [main, one-ui-8-replica]
   workflow_dispatch:
 
 # needed so the workflow can publish a Release that contains the APK download link
@@ -50,22 +50,22 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk OneUI-Glass-v3.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk OneUI8-Launcher-v0.1.apk
 
       # 1) downloadable from the run page (Actions -> the run -> Artifacts)
       - uses: actions/upload-artifact@v4
         with:
-          name: OneUI-Glass-v3-apk
+          name: OneUI8-Launcher-v0.1-apk
           path: OneUI-Glass-v3.apk
 
       # 2) permanent link under the repo's Releases page
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.${{ github.run_number }}
-          name: One UI Glass v3 · build ${{ github.run_number }}
+          tag_name: oneui8-v0.1.${{ github.run_number }}
+          name: One UI 8 Launcher v0.1 · build ${{ github.run_number }}
           body: |
-            Debug APK of the One UI Glass launcher.
-            Install it, then press Home and choose **One UI Glass** as your default home app.
+            Debug APK of the One UI 8-inspired launcher build for Android 10 and newer.
+            Install it, then press Home and choose **One UI 8 Launcher** as your default home app.
           files: OneUI-Glass-v3.apk
           make_latest: true
