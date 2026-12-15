@@ -30,8 +30,10 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const [hidden, setHidden] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [actionMenu, setActionMenu] = useState<string | null>(null);
+  const [positioning, setPositioning] = useState<string | null>(null);
+  const [tileOrder, setTileOrder] = useState<string[]>(SMALL.map(t=>t.id));
   const holdTimer = useRef<number | null>(null);
-  const quickColours: Record<string,string> = { blue:"#398cff",cyan:"#20c5df",purple:"#9872ff",pink:"#f06ba8",green:"#35c98b",orange:"#ff9d45",red:"#f06464",teal:"#36c7bd" };
+  const quickColours: Record<string,string> = { blue:"#3e91ff",mint:"#2fd6a1",pink:"#ff5f9e",amber:"#ffb02e",violet:"#9b7bff",red:"#ff5252" };
   const quickAccent = quickColours[settings.quickAccent || "blue"] || "#398cff";
   const tileDrag = useRef<{id:string;x:number;y:number;fromExpanded:boolean}|null>(null);
   const tileMoved = useRef(false);
@@ -49,7 +51,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     return () => { window.clearInterval(n); window.clearInterval(t); };
   }, [open]);
 
-  const down = (e: PE) => { moved.current = false; if ((e.target as HTMLElement).closest("[data-panel-handle]")) start.current = { x:e.clientX, y:e.clientY, t:performance.now() }; };
+  const down = (e: PE) => { moved.current = false; start.current = { x:e.clientX, y:e.clientY, t:performance.now() }; };
   const move = (e: PE) => { const s=start.current; if (!s) return; const d=e.clientY-s.y; if (!moved.current && d < -8 && -d > Math.abs(e.clientX-s.x)) { moved.current=true; e.currentTarget.setPointerCapture(e.pointerId); } if (moved.current) setDy(Math.min(0,d)); };
   const up = (e: PE) => { const s=start.current; start.current=null; if (s && moved.current) { const d=s.y-e.clientY; if (d>80 || d/(performance.now()-s.t)>.3) { setEdit(false); onClose(); } } setDy(0); };
   const circle = (active:boolean) => "oxygen-round-icon " + (active ? "is-active" : "is-inactive");
@@ -138,11 +140,21 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 {wideTile("torch","Flashlight",Flashlight,q.flash,()=>toggleAction("flash"),q.flash?"On":"Off")}
                 {wideTile("mobile-data","Mobile data",ArrowUpDown,false,()=>openPanel("DATA_USAGE_SETTINGS"),"SIM and data settings")}
               </div>
-              {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<div key={id} className="oxygen-tile-wrap"><button onContextMenu={e=>{if(edit){e.preventDefault();setActionMenu(id);}}} onPointerDown={e=>{if(edit){tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};holdTimer.current=window.setTimeout(()=>setActionMenu(id),520);}}} onPointerUp={e=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);finishTileDrag(id,e,true);}} onPointerCancel={()=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);}} onClick={()=>{if(actionMenu===id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>{edit&&actionMenu===id&&<div className="oxygen-tile-actions"><button onClick={()=>{setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Move in</button><button onClick={()=>{setHidden(v=>[...v,id]);setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Remove</button></div>}</div>:null;})}</div></div>}
+              {expanded.length>0 && <div className="oxygen-expanded-controls"><div className="mb-2 text-[11px] font-semibold opacity-65">Expanded controls</div><div className="grid grid-cols-2 gap-2">{expanded.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<div key={id} className="oxygen-tile-wrap"><button onContextMenu={e=>{if(edit){e.preventDefault();setActionMenu(id);}}} onPointerDown={e=>{if(edit){tileDrag.current={id,x:e.clientX,y:e.clientY,fromExpanded:true};holdTimer.current=window.setTimeout(()=>setActionMenu(id),520);}}} onPointerUp={e=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);finishTileDrag(id,e,true);}} onPointerCancel={()=>{if(holdTimer.current)window.clearTimeout(holdTimer.current);}} onClick={()=>{if(actionMenu===id){setActionMenu(null);return;}if(tileMoved.current){tileMoved.current=false;return;}toggleAction(id,t.panel);}} className="oxygen-expanded-tile"><span className={circle(false)}><t.Icon size={20}/></span><span className="text-left"><span className="block text-[12px] font-semibold">{t.label}</span><span className="text-[10px] opacity-60">Tap to open settings</span></span></button>{edit&&actionMenu===id&&<div className="oxygen-tile-actions"><button onClick={()=>{setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Move in</button><button onClick={()=>{setHidden(v=>[...v,id]);setExpanded(v=>v.filter(x=>x!==id));setActionMenu(null);}}>Remove</button><button onClick={()=>{setPositioning(id);setActionMenu(null);}}>Position</button></div>}</div>:null;})}</div></div>}
                 <div className="oxygen-small-grid">
-                {SMALL.filter(t=>!hidden.includes(t.id)&&!expanded.includes(t.id)).map(renderSmall)}
+                {SMALL.filter(t=>!hidden.includes(t.id)&&!expanded.includes(t.id)).sort((a,b)=>tileOrder.indexOf(a.id)-tileOrder.indexOf(b.id)).map(t=><div key={t.id} style={{order:tileOrder.indexOf(t.id)}}>{renderSmall(t)}</div>)}
               </div>
             </div>
+            {edit && positioning && <div className="oxygen-position-dock">
+              <div className="text-center text-[11px] font-semibold opacity-70">Move {SMALL.find(t=>t.id===positioning)?.label}</div>
+              <div className="oxygen-position-arrows">
+                <button aria-label="Move up" onClick={()=>setTileOrder(v=>{const a=[...v],i=a.indexOf(positioning);if(i>=4){[a[i],a[i-4]]=[a[i-4],a[i]];}return a;})}>↑</button>
+                <button aria-label="Move left" onClick={()=>setTileOrder(v=>{const a=[...v],i=a.indexOf(positioning);if(i>0&&i%4!==0){[a[i],a[i-1]]=[a[i-1],a[i]];}return a;})}>←</button>
+                <button aria-label="Move down" onClick={()=>setTileOrder(v=>{const a=[...v],i=a.indexOf(positioning);if(i>=0&&i+4<a.length){[a[i],a[i+4]]=[a[i+4],a[i]];}return a;})}>↓</button>
+                <button aria-label="Move right" onClick={()=>setTileOrder(v=>{const a=[...v],i=a.indexOf(positioning);if(i>=0&&i%4!==3&&i+1<a.length){[a[i],a[i+1]]=[a[i+1],a[i]];}return a;})}>→</button>
+              </div>
+              <button className="oxygen-position-done" onClick={()=>setPositioning(null)}>Done</button>
+            </div>}
             {edit && <div className="glass-soft mt-4 rounded-2xl p-3"><div className="mb-2 text-[12px] font-semibold">Hidden quick settings</div>{hidden.length===0?<div className="text-[11px] opacity-60">No hidden tiles</div>:hidden.map(id=>{const t=SMALL.find(x=>x.id===id);return t?<button key={id} onClick={()=>setHidden(v=>v.filter(x=>x!==id))} className="mr-2 mb-2 rounded-full bg-white/10 px-3 py-2 text-[11px]">+ {t.label}</button>:null;})}</div>}
           </section> : <section className="no-scrollbar h-full overflow-y-auto" style={{touchAction:"pan-y"}}>
             <div className="mb-3 flex items-center gap-2 text-[14px] font-semibold"><Bell size={17}/> Notifications</div>
