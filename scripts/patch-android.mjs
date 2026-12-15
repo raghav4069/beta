@@ -81,7 +81,7 @@ import java.util.ArrayList;
 import java.util.List;
 public class NotificationListener extends NotificationListenerService {
   private static final ArrayList<JSObject> ITEMS = new ArrayList<>();
-  @Override public void onNotificationPosted(StatusBarNotification sbn) {
+  @Override public void onListenerConnected() {\n    StatusBarNotification[] active = getActiveNotifications();\n    if (active != null) for (StatusBarNotification item : active) onNotificationPosted(item);\n  }\n  @Override public void onNotificationPosted(StatusBarNotification sbn) {
     Notification n = sbn.getNotification();
     Bundle e = n.extras;
     JSObject o = new JSObject();
@@ -97,7 +97,7 @@ public class NotificationListener extends NotificationListenerService {
     }
   }
   @Override public void onNotificationRemoved(StatusBarNotification sbn) {
-    synchronized (ITEMS) { ITEMS.removeIf(x -> sbn.getKey().equals(x.getString("id"))); }
+    synchronized (ITEMS) { ITEMS.removeIf(x -> sbn.getKey().equals(x.optString("id"))); }
   }
   public static List<JSObject> snapshot() {
     synchronized (ITEMS) { return new ArrayList<>(ITEMS); }
