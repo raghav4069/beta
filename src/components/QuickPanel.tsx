@@ -96,17 +96,17 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const circle = (on: boolean) => `grid h-12 w-12 place-items-center rounded-full ${on ? "bg-white text-neutral-900" : "bg-white/15"}`;
   const slider = (icon: ReactNode, value: number, set: (n: number) => void, label: string) => (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-2">
+    <div className="oxygen-slider-card flex min-h-[68px] items-center gap-4 rounded-[26px] px-4 py-3">
       {icon}
-      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
+      <input type="range" min={10} max={100} value={value} aria-label={label} onChange={(e) => set(+e.target.value)} className="glass-range oxygen-range" style={{ ["--fill" as string]: `${((value - 10) / 90) * 100}%` }} />
     </div>
   );
 
   const section: Record<string, ReactNode> = {
     connect: (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="oxygen-connect-grid grid grid-cols-2 gap-3">
         {([["Wi-Fi", Wifi, "WIFI_SETTINGS"], ["Bluetooth", Bluetooth, "BLUETOOTH_SETTINGS"]] as const).map(([label, Icon, name]) => (
-          <button key={name} onClick={() => run(Native.panel({ name }))} className="glass press flex items-center gap-3 rounded-full p-2 text-[13px]">
+          <button key={name} onClick={() => run(Native.panel({ name }))} className="oxygen-connect-tile glass press flex min-h-[78px] items-center gap-3 rounded-[25px] p-3 text-[14px] font-medium">
             <span className={circle(name !== "WIFI_SETTINGS" || live.wifi !== false)}><Icon size={22} /></span>{label}
           </button>
         ))}
@@ -115,7 +115,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
     brightness: slider(<Sun size={20} />, q.brightness, (n) => setQuick({ brightness: n }), "Brightness"),
     volume: slider(<Volume2 size={20} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     toggles: (
-      <div className="toggle-card glass grid grid-cols-4 gap-3 rounded-[32px] p-4">
+      <div className="toggle-card oxygen-toggle-grid glass grid grid-cols-2 gap-3 rounded-[30px] p-3">
         {tileOrder.filter(id => items.includes(id)).map(id => TOGGLES.find(t => t[0] === id)).filter((t): t is (typeof TOGGLES)[number] => !!t).map(([id, label, Icon, name]) => (
           <button
             key={id}
@@ -134,7 +134,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
               run(Native.torch({ on: !q.flash }));
               setQuick({ flash: !q.flash });
             }}
-            className="press flex flex-col items-center gap-1 text-[10px]"
+            className="oxygen-toggle-tile press flex min-h-[78px] flex-row items-center gap-3 rounded-[23px] px-3 py-3 text-left text-[12px] font-medium"
             style={{ transform: `scale(${(tileSizes[id] ?? 100)/100})`, opacity: dragging===id ? .45 : 1 }}
           >
             <span className={circle((id === "flash" && q.flash) || (id === "airplane" && !!live.airplane) || (id === "location" && !!live.location))}>{edit ? <span className="text-[17px]">⠿</span> : <Icon size={20} />}</span>
@@ -146,7 +146,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
       </div>
     ),
     media: (
-      <div className="glass flex items-center justify-around rounded-[32px] p-4">
+      <div className="oxygen-media-card glass flex items-center justify-around rounded-[28px] p-4">
         <span className="text-[12px]">Music</span>
         {([["previous", SkipBack], ["toggle", Play], ["next", SkipForward]] as const).map(([key, Icon]) => (
           <button key={key} aria-label={key} onClick={() => run(Native.media({ key }))} className="press grid h-12 w-16 place-items-center">
@@ -166,7 +166,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   return (
     <div className="absolute z-50" style={{ width:`${settings.panelWidth}%`, height:`${settings.panelHeight}%`, left:`${(100-settings.panelWidth)/2}%`, top:`${settings.panelTop}%`, visibility: open ? "visible" : "hidden", transition: `visibility 0s ${open ? "0s" : "0.25s"}` }} aria-hidden={!open}>
       <div
-        className="glass-strong no-scrollbar absolute inset-0 flex flex-col gap-3 overflow-hidden px-4 pb-6 pt-11"
+        className="quick-panel oxygen-panel glass-strong no-scrollbar absolute inset-0 flex flex-col gap-3 overflow-hidden px-4 pb-6 pt-11"
         style={{ transform: open ? `translateY(${dy}px)` : "translateY(-100%)", transition: dy ? "none" : "transform 0.25s ease-out" }}
         onPointerDown={down}
         onPointerMove={move}
@@ -185,7 +185,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
         <div className="min-h-0 flex-1 overflow-hidden">
           {mode === "control" && <section className="no-scrollbar h-full min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Control centre</div>
+            <div className="mb-2 flex items-center justify-between"><span className="text-[12px] font-semibold tracking-wide opacity-70">Control centre</span><span className="text-[11px] opacity-55">Oxygen style</span></div>
             {shown.map((id) => (
               <div key={id} data-section-id={id} draggable={edit}
                 onDragStart={() => setDragging(id)}
