@@ -117,7 +117,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         <span className="text-[9px] text-white/65">Settings</span>
       </button>
     ),
-    brightness: slider(<Sun size={17} />, q.brightness, (n) => setQuick({ brightness: n }), "Brightness"),
+    brightness: slider(<Sun size={17} />, q.brightness, (n) => { setQuick({ brightness: n }); run(Native.brightness({ level: n / 100 })); }, "Brightness"),
     volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     media: (
       <div className="glass flex flex-wrap items-center justify-around gap-1 rounded-[20px] p-2">
