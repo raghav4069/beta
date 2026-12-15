@@ -5,6 +5,7 @@ import { AppIcon } from "./AppIcon";
 import { WidgetBody } from "./widgets";
 import { cid, hashPin, type DrawerLayout, isHome, pinApp, pinnedLocation, setSettings, uninstall, unpin, useStore, addWidget, WIDGET_META, type WidgetType } from "../store";
 import { useDrag } from "../drag";
+import { Native } from "../native";
 
 /* ------------------------------------------------------------ context menu */
 
@@ -404,20 +405,28 @@ export function AppInfoSheet({ app, onClose, onOpen }: { app: AppDef; onClose: (
             </div>
           ))}
         </div>
-        <div className="mt-4 flex gap-3">
-          <button onClick={onOpen} className="press flex-1 rounded-full bg-[var(--accent)] py-3 text-[15px] font-medium">
+        <div className={`mt-4 grid gap-2 ${app.id.includes(".") ? "grid-cols-3" : "grid-cols-2"}`}>
+          <button onClick={onOpen} className="press rounded-full bg-[var(--accent)] py-3 text-[14px] font-medium">
             Open
           </button>
           <button
-            onClick={() => {
-              uninstall(app.id);
-              onClose();
-            }}
-            className="glass-soft glass-btn flex-1 rounded-full py-3 text-[15px] font-medium text-red-300"
+            onClick={() => { uninstall(app.id); onClose(); }}
+            className="glass-soft glass-btn rounded-full py-3 text-[14px] font-medium"
           >
             Hide app
           </button>
+          {app.id.includes(".") && (
+            <button
+              onClick={() => {
+                void Native.uninstall({ id: app.id }).then(onClose).catch(() => window.alert("Android could not open the uninstall screen for this app."));
+              }}
+              className="glass-soft glass-btn rounded-full py-3 text-[14px] font-medium text-red-300"
+            >
+              Uninstall
+            </button>
+          )}
         </div>
+        {app.id.includes(".") && <p className="mt-2 text-center text-[10px] text-white/45">Android will ask you to confirm before removing the app.</p>}
       </div>
     </Sheet>
   );
