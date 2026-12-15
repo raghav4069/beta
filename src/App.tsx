@@ -86,6 +86,10 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [focusToken, setFocusToken] = useState(0);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [panelMode, setPanelMode] = useState<"controls" | "notifications">("controls");
+  const panelTouch = useRef<{ x: number; y: number } | null>(null);
+  const beginPanelGesture = (e: React.TouchEvent) => { if (e.touches.length === 1) panelTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const finishPanelGesture = (e: React.TouchEvent) => { const p = panelTouch.current; panelTouch.current = null; if (!p || drawerOpen || !!win || !!overlay || !!pinDialog || !!infoId) return; const t = e.changedTouches[0]; const dy = t.clientY - p.y; const dx = Math.abs(t.clientX - p.x); if (dy > 48 && dy > dx * 1.15) { setPanelMode(p.x < window.innerWidth / 2 ? "controls" : "notifications"); setPanelOpen(true); } };
   const [win, setWin] = useState<Win | null>(null);
   const [overlay, setOverlay] = useState<null | "edit" | "widgets" | "recents" | "hidden">(null);
   const [pinDialog, setPinDialog] = useState<PinDialog | null>(null);
@@ -257,7 +261,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
 
   /* ---- navigation ---- */
   const edgeBack = useSwipe({ onRight: goBack, threshold: 50 });
-  const statusSwipe = useSwipe({ onDown: () => setPanelOpen(true), threshold: 20 });
+
   const navPad = 10;
   const widgetCtx = useMemo(() => ({ openPanel: () => setPanelOpen(true), openApp: (id: string) => openApp(id) }), [openApp]);
   const busy = drawerOpen || panelOpen || !!win || !!overlay || !!pinDialog || !!infoId;
@@ -316,7 +320,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
       />
 
       {/* status bar (always on top, pull down for panel) */}
-      <div className="absolute inset-x-0 top-0 z-[60] h-9 touch-none" {...statusSwipe}>
+      <div className="absolute inset-x-0 top-0 z-[60] h-9 touch-none" onTouchStart={beginPanelGesture} onTouchEnd={finishPanelGesture}>
         <StatusBar />
       </div>
 
