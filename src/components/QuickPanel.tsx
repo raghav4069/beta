@@ -109,10 +109,9 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const section: Record<string, ReactNode> = {
     wifi: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className={`glass hyperos-connect-tile quick-tile press flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px] ${live.wifi === false ? "oneplus-connect-off" : "oneplus-connect-on"}`}>
-        <span className={circle(live.wifi !== false)}><Wifi size={19} /></span>
-        <span className="font-medium">Wi-Fi</span>
-        <span className="text-[9px] text-white/65">{live.wifi === false ? "Off" : "Settings"}</span>
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "WIFI_SETTINGS" })); }} className={`glass quick-tile oneplus-pill-tile press flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left text-[11px] ${live.wifi === false ? "oneplus-connect-off" : "oneplus-connect-on"}`}>
+        <span className={circle(live.wifi !== false)}><Wifi size={17} /></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">Wi-Fi</span><span className="block truncate text-[9px] text-current/65">{live.wifi === false ? "Off" : "Connected"}</span></span>
       </button>
     ),
     sound: (
