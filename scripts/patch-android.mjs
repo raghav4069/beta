@@ -45,7 +45,7 @@ console.log("Android project patched: HOME launcher + fullscreen");
 
 /* ---- 3) native plugin: real apps, torch, permissions ---- */
 const dir = "android/app/src/main/java/com/raghav/oneuiglass";
-writeFileSync(`${dir}/Launcher.java`, readFileSync("scripts/Launcher.java"));
+writeFileSync(`${dir}/Launcher.java`, readFileSync("scripts/Launcher.java"));\nwriteFileSync(`${dir}/NotificationService.java`, readFileSync("scripts/NotificationService.java"));
 writeFileSync(`${dir}/MainActivity.java`, `package com.raghav.oneuiglass;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
@@ -53,7 +53,7 @@ public class MainActivity extends BridgeActivity {
   @Override public void onCreate(Bundle b) { registerPlugin(Launcher.class); super.onCreate(b); }
 }
 `);
-let x = readFileSync(manifestPath, "utf8");
+let x = readFileSync(manifestPath, "utf8");\nif (!x.includes("NotificationService")) {\n  x = x.replace("</application>", `    <service android:name=".NotificationService" android:label="HyperOS Beta notifications" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\\n    </application>`);\n  writeFileSync(manifestPath, x);\n}
 if (!x.includes("<queries>")) {
   const perms = ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
     .map((p) => `<uses-permission android:name="android.permission.${p}" />`).join("\n    ");
