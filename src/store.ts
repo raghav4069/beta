@@ -36,6 +36,7 @@ export interface Settings {
   accent: string;
   blur: number;
   tint: number;
+  glassTint: string;
   drawerLayout: DrawerLayout;
   cols: 4 | 5;
   labels: boolean;
@@ -99,6 +100,7 @@ export const defaultState = (): State => ({
     accent: "blue",
     blur: 24,
     tint: 0.38,
+    glassTint: "16,18,28",
     drawerLayout: "vertical",
     cols: 4,
     labels: true,
