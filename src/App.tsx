@@ -292,7 +292,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
           ctx={widgetCtx}
           onOpenApp={openApp}
           onOpenDrawer={openDrawer}
-          onOpenPanel={(x) => { setPanelMode(x < (drag.screenRef.current?.getBoundingClientRect().width ?? window.innerWidth) / 2 ? "controls" : "notifications"); setPanelOpen(true); }}
+          onOpenPanel={(x) => { const r = drag.screenRef.current?.getBoundingClientRect(); setPanelMode(x - (r?.left ?? 0) < (r?.width ?? window.innerWidth) / 2 ? "controls" : "notifications"); setPanelOpen(true); }}
           onLongPressEmpty={() => setOverlay("edit")}
           blocked={busy}
         />
