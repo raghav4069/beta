@@ -27,7 +27,6 @@ const run = (p: Promise<unknown>) => void p.catch(() => {});
 
 export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
   const { quick: q, settings } = useStore();
-  const is85 = settings.theme === "oneui85";
   const now = useNow(1000);
   const [items, setItems] = useState(read);
   const [edit, setEdit] = useState(false);
@@ -161,7 +160,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const shown = items.filter((x) => SECTIONS.includes(x));
   const customised = localStorage.getItem(KEY) !== null;
-  if (is85 && !customised) shown.sort((a, b) => ORDER85.indexOf(a) - ORDER85.indexOf(b));
+  if (!customised) shown.sort((a, b) => ORDER85.indexOf(a) - ORDER85.indexOf(b));
   const hidden = [...SECTIONS, ...TOGGLES.map((t) => t[0])].filter((x) => !items.includes(x));
 
   return (
