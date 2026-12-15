@@ -315,7 +315,7 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
       />
 
       {/* status bar (always on top, pull down for panel) */}
-      <div className="absolute inset-x-0 top-0 z-[60] h-9 touch-none" {...statusSwipe}>
+      <div className="absolute inset-x-0 top-0 z-[60] h-20 touch-none" {...statusSwipe}>
         <StatusBar />
       </div>
 
@@ -332,21 +332,30 @@ function Launcher({ pageRef, toast }: { pageRef: React.MutableRefObject<number>;
       {overlay === "widgets" && <WidgetPicker onClose={() => setOverlay(null)} page={page} toast={toast} />}
       {overlay === "recents" && <RecentsSheet onClose={() => setOverlay(null)} onOpen={(id) => openApp(id)} />}
       {overlay === "hidden" && (
-        <Sheet onClose={() => setOverlay(null)}>
-          <div className="max-h-[60vh] overflow-y-auto px-5 pb-7 pt-4">
-            <div className="mb-3 text-[18px] font-medium">Hidden apps</div>
-            {s.hidden.length === 0 && <div className="py-6 text-center text-white/60">Long-press an app and choose Hide app</div>}
-            {s.hidden.filter((id) => APP_MAP[id]).map((id) => (
-              <div key={id} className="flex items-center gap-3 py-2">
-                <button onClick={() => openApp(id)} className="flex flex-1 items-center gap-3 text-left">
-                  <AppIcon app={APP_MAP[id]} size={44} />
-                  {APP_MAP[id].name}
-                </button>
-                <button onClick={() => unhide(id)} className="glass-soft rounded-full px-4 py-2 text-[13px]">Unhide</button>
-              </div>
-            ))}
+        <div className="absolute inset-0 z-[82] flex flex-col anim-page bg-black text-white">
+          <div className="flex shrink-0 items-center gap-3 px-5 pb-4 pt-14">
+            <button onClick={() => setOverlay(null)} className="glass-soft grid h-11 w-11 place-items-center rounded-full" aria-label="Back"><X size={20} /></button>
+            <div><div className="text-[24px] font-semibold">Hidden folder</div><div className="text-[12px] text-white/55">Private space · PIN verified</div></div>
           </div>
-        </Sheet>
+          <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pb-10" style={{touchAction:"pan-y"}}>
+            <div className="grid grid-cols-3 gap-4">
+              <button onClick={() => toast("Dikshu Sharma")} className="flex flex-col items-center gap-2 rounded-3xl bg-white/[0.07] p-4">
+                <div className="grid h-16 w-16 place-items-center rounded-[22px] bg-gradient-to-br from-pink-300/40 to-violet-400/30 text-2xl">D</div>
+                <span className="text-center text-[12px]">Dikshu Sharma</span>
+              </button>
+              {s.hidden.filter((id) => APP_MAP[id]).map((id) => (
+                <div key={id} className="flex flex-col items-center gap-2 rounded-3xl bg-white/[0.07] p-3">
+                  <button onClick={() => openApp(id)} className="flex flex-col items-center gap-2">
+                    <AppIcon app={APP_MAP[id]} size={56} />
+                    <span className="text-center text-[12px]">{APP_MAP[id].name}</span>
+                  </button>
+                  <button onClick={() => unhide(id)} className="text-[11px] text-white/50">Unhide</button>
+                </div>
+              ))}
+            </div>
+            {s.hidden.length === 0 && <div className="mt-8 text-center text-[13px] text-white/45">Long-press an app and choose Hide app.</div>}
+          </div>
+        </div>
       )}
       {infoId && APP_MAP[infoId] && <AppInfoSheet app={APP_MAP[infoId]} onClose={() => setInfoId(null)} onOpen={() => openApp(infoId)} />}
       {pinDialog && <PinPad mode={pinDialog.mode} title={pinDialog.title} fixedPin={pinDialog.fixedPin} onSuccess={pinDialog.onSuccess} onCancel={() => setPinDialog(null)} />}
