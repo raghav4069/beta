@@ -370,3 +370,34 @@ textarea {
 
 /* app drawer blends into the wallpaper in every theme */
 :root .drawer.drawer.glass-strong { background: rgba(0, 0, 0, 0.22); box-shadow: none; border-radius: 0; top: 0; padding-top: 30px; }
+
+
+/* ---------- One UI 8 launcher pass (v0.1) ---------- */
+:root[data-theme="oneui"] { --icon-r: 34%; --icon-zoom: 1.04; }
+[data-theme="oneui"] .dock-tray {
+  border-radius: 30px;
+  background: rgba(22, 25, 34, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+[data-theme="oneui"] .search-bar {
+  min-height: 48px;
+  border-radius: 999px;
+  background: rgba(24, 27, 36, 0.5);
+}
+[data-theme="oneui"] .drawer {
+  border-radius: 30px 30px 0 0;
+  background: rgba(20, 23, 31, 0.94);
+}
+[data-theme="oneui"] .drawer-head input { font-size: 16px; }
+[data-theme="oneui"] .app-cell { gap: 6px; }
+[data-theme="oneui"] .app-cell > span { font-size: 11.5px; letter-spacing: -0.1px; }
+[data-theme="oneui"] .app-cell .press { transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
+[data-theme="oneui"] .app-cell .press:active { transform: scale(.9); }
+[data-theme="oneui"] .glass-range::-webkit-slider-runnable-track { height: 7px; }
+[data-theme="oneui"][data-mode="light"] .drawer { background: rgba(244,246,251,.96); color: #151820; }
+[data-theme="oneui"][data-mode="light"] .drawer :is(input, .text-white, [class*="text-white/"]) { color: #20232b; }
+[data-theme="oneui"][data-mode="light"] .drawer input::placeholder { color: #6c7280; }
+@media (max-height: 720px) {
+  [data-theme="oneui"] .dock-tray { height: 72px; }
+  [data-theme="oneui"] .search-bar { min-height: 42px; }
+}
