@@ -33,6 +33,9 @@ export interface Settings {
   gameMode: boolean;
   drawerWidth: number;
   drawerHeight: number;
+  panelWidth: number;
+  panelHeight: number;
+  panelTop: number;
   mode: "light" | "dark";
   phoneName: string;
   wallpaper: string;
@@ -99,6 +102,9 @@ export const defaultState = (): State => ({
     gameMode: false,
     drawerWidth: 100,
     drawerHeight: 96,
+    panelWidth: 100,
+    panelHeight: 100,
+    panelTop: 0,
     mode: "dark",
     phoneName: "Raghav’s phone",
     wallpaper: "bear",
