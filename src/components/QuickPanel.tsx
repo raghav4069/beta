@@ -183,26 +183,36 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
           <button onClick={onSettings} aria-label="Settings" className="glass-soft grid h-10 w-10 place-items-center rounded-full"><Settings size={18} /></button>
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
-          <section className="no-scrollbar h-full min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {mode === "control" && <section className="no-scrollbar h-full min-h-0 overflow-y-auto pr-1" style={{touchAction:"pan-y"}}>
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Control centre</div>
             {shown.map((id) => (
-              <div key={id} data-section-id={id} draggable={edit} onDragStart={() => setDragging(id)} onDragOver={(e) => {if(edit)e.preventDefault();}} onDrop={(e) => {e.preventDefault();if(!edit||!dragging||dragging===id)return;const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(id);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}setDragging(null);}} onTouchStart={() => {if(edit)setDragging(id);}} onTouchEnd={(e) => {if(!edit||!dragging)return;const t=e.changedTouches[0];const dest=(document.elementFromPoint(t.clientX,t.clientY)?.closest("[data-section-id]") as HTMLElement|null)?.dataset.sectionId;if(dest&&dest!==dragging){const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(dest);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}}setDragging(null);}} onTouchStart={()=>{ if(!edit) { const timer=window.setTimeout(()=>{setEdit(true);setSelectedSize(id);},550); (window as any).__panelLongPress=timer; } }} onTouchEnd={()=>{window.clearTimeout((window as any).__panelLongPress);}} onTouchMove={()=>{window.clearTimeout((window as any).__panelLongPress);}} onContextMenu={(e)=>{e.preventDefault();setEdit(true);setSelectedSize(id);}} className="mb-3 mx-auto transition-all duration-200" style={{width:`${sizes[id]?.w??100}%`,minHeight:`${sizes[id]?.h??100}px`,opacity:dragging===id ? 0.5 : 1}}>
+              <div key={id} data-section-id={id} draggable={edit}
+                onDragStart={() => setDragging(id)}
+                onDragOver={(e) => { if(edit) e.preventDefault(); }}
+                onDrop={(e) => { e.preventDefault(); if(!edit || !dragging || dragging===id) return; const v=[...items]; const a=v.indexOf(dragging),b=v.indexOf(id); if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);} setDragging(null); }}
+                onTouchStart={() => { if(edit) setDragging(id); else { const timer=window.setTimeout(()=>{setEdit(true);setSelectedSize(id);},550); (window as any).__panelLongPress=timer; } }}
+                onTouchEnd={(e) => { window.clearTimeout((window as any).__panelLongPress); if(!edit || !dragging) return; const t=e.changedTouches[0]; const dest=(document.elementFromPoint(t.clientX,t.clientY)?.closest("[data-section-id]") as HTMLElement|null)?.dataset.sectionId; if(dest&&dest!==dragging){const v=[...items];const a=v.indexOf(dragging),b=v.indexOf(dest);if(a>=0&&b>=0){v.splice(a,1);v.splice(b,0,dragging);save(v);}} setDragging(null); }}
+                onTouchMove={() => window.clearTimeout((window as any).__panelLongPress)}
+                onContextMenu={(e)=>{e.preventDefault();setEdit(true);setSelectedSize(id);}}
+                className="mb-3 mx-auto transition-all duration-200" style={{width:`${sizes[id]?.w??100}%`,minHeight:`${sizes[id]?.h??100}px`,opacity:dragging===id ? 0.5 : 1}}>
                 {section[id]}
                 {edit && <div className="mt-2 flex items-center justify-center gap-2"><span className="rounded-full bg-white/15 px-2 py-1 text-[15px]">⠿</span><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => setSelectedSize(selectedSize===id?null:id)}>Edit</button><button className="glass-soft rounded-full px-3 py-1.5 text-[11px]" onClick={() => save(items.filter(x=>x!==id))}>Delete</button></div>}
                 {edit && selectedSize===id && <div className="glass-soft mt-2 rounded-2xl p-2"><label className="block text-[11px]">Width <input className="w-full" type="range" min="45" max="100" value={sizes[id]?.w??100} onChange={e=>resizeItem(id,{w:+e.target.value})}/></label><label className="block text-[11px]">Height <input className="w-full" type="range" min="80" max="260" value={sizes[id]?.h??100} onChange={e=>resizeItem(id,{h:+e.target.value})}/></label></div>}
               </div>
             ))}
-          </section>
-          <section className="no-scrollbar min-h-0 overflow-y-auto border-l border-white/10 pl-3" style={{touchAction:"pan-y"}}>
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55"><Bell size={14}/> Notifications</div>
+            {edit && <div className="flex flex-wrap justify-center gap-2 pb-2">{hidden.map(id=><button key={id} onClick={()=>save([...items,id])} className="glass-soft flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] capitalize"><Plus size={13}/>{TOGGLES.find(t=>t[0]===id)?.[1]??id}</button>)}</div>}
+            {edit && <button onClick={()=>{setEdit(false);setSelectedSize(null);}} className="glass-soft mx-auto mb-3 block rounded-full px-10 py-2 text-[13px]">Done</button>}
+          </section>}
+          {mode === "notifications" && <section className="no-scrollbar h-full min-h-0 overflow-y-auto" style={{touchAction:"pan-y"}}>
+            <div className="mb-3 flex items-center gap-2 text-[14px] font-semibold"><Bell size={17}/> Notifications</div>
             {!notificationReady && !notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Checking notification access…</div>}
             {notificationError && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">Notification access is not available yet.</div>}
             {notificationReady && notifications.length===0 && <div className="rounded-2xl bg-white/[0.06] p-3 text-[12px] text-white/60">No recent notifications.</div>}
             {notifications.map(n=><div key={n.id} className="mb-2 rounded-2xl bg-white/[0.08] p-3"><div className="truncate text-[10px] text-white/50">{n.app.split(".").pop()}</div><div className="mt-1 text-[12px] font-semibold leading-snug">{n.title || "Notification"}</div>{n.text && <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70">{n.text}</div>}</div>)}
             <button onClick={() => void Native.notificationAccess().catch(()=>setNotificationError(true))} className="glass-soft mt-2 w-full rounded-2xl px-2 py-3 text-[11px]">Enable notification access</button>
             <button onClick={() => void Native.panel({name:"NOTIFICATION_SETTINGS"})} className="mt-2 w-full rounded-2xl bg-white/[0.06] px-2 py-2 text-[11px] text-white/60">Notification settings</button>
-          </section>
+          </section>}
         </div>
         {edit && (
           <div className="flex flex-wrap justify-center gap-2">
@@ -211,7 +221,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
             ))}
           </div>
         )}
-        {edit && mode === "control" && <button onClick={() => { setEdit(false); setSelectedSize(null); }} className="glass-soft mx-auto rounded-full px-10 py-2 text-[13px]">Done</button>}
+
         <div className="mx-auto mt-auto h-1 w-10 rounded-full bg-white/50" />
       </div>
     </div>
