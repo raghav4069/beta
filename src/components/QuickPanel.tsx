@@ -17,9 +17,9 @@ const TOGGLES: [string, string, typeof Wifi, string?][] = [
   ["saver", "Power saving", BatteryLow, "BATTERY_SAVER_SETTINGS"],
   ["nfc", "NFC", Nfc, "NFC_SETTINGS"],
 ];
-const SECTIONS = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t) => t[0]), "media"];
+const SECTIONS = ["media", "brightness", "volume", "wifi", "sound", "bluetooth", ...TOGGLES.map((t) => t[0])];
 const KEY = "panel-layout";
-const ORDER85 = ["wifi", "bluetooth", "brightness", "volume", ...TOGGLES.map((t) => t[0]), "media"];
+const ORDER85 = ["media", "brightness", "volume", "wifi", "sound", ...TOGGLES.map((t) => t[0]), "bluetooth"];
 const read = (): string[] => {
   try { const v = JSON.parse(localStorage.getItem(KEY) || ""); if (Array.isArray(v)) return [...new Set(v.flatMap((x) => x === "connect" ? ["wifi", "bluetooth"] : x === "toggles" ? TOGGLES.map((t) => t[0]) : [x]).filter((x) => SECTIONS.includes(x)))]; } catch { /* first run */ }
   return [...SECTIONS];
@@ -115,17 +115,21 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
         <span className="text-[9px] text-white/65">{live.wifi === false ? "Off" : "Settings"}</span>
       </button>
     ),
+    sound: (
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "SOUND_SETTINGS" })); }} className="glass quick-tile oneplus-pill-tile press flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left text-[11px]">
+        <span className={circle(false)}><Volume2 size={17} /></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">Sound mode</span><span className="block text-[9px] text-white/60">Ringtone & vibration</span></span>
+      </button>
+    ),
     bluetooth: (
-      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass hyperos-connect-tile quick-tile press oneplus-connect-neutral flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-3 text-left text-[11px]">
-        <span className={circle(true)}><Bluetooth size={19} /></span>
-        <span className="font-medium">Bluetooth</span>
-        <span className="text-[9px] text-white/65">Settings</span>
+      <button onClick={() => { if (!edit) run(Native.panel({ name: "BLUETOOTH_SETTINGS" })); }} className="glass quick-tile press flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-2 text-left text-[11px]">
+        <span className={circle(false)}><Bluetooth size={17} /></span><span className="font-medium">Bluetooth settings</span>
       </button>
     ),
     brightness: slider(<Sun size={17} />, q.brightness, (n) => { setQuick({ brightness: n }); run(Native.brightness({ level: n / 100 })); }, "Brightness"),
     volume: slider(<Volume2 size={17} />, vol, (n) => { setVol(n); run(Native.volume({ level: (n - 10) / 90 })); }, "Media volume"),
     media: (
-      <div className="glass oneplus-media-card flex min-h-[150px] items-center gap-3 rounded-[24px] p-3">
+      <div className="glass oneplus-media-card flex min-h-[112px] items-center gap-3 rounded-[24px] p-3">
         <div className="oneplus-album-art grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[17px]"><Play size={26} fill="currentColor" /></div>
         <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch">
           <div className="min-w-0">
@@ -161,7 +165,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
 
   const shown = items.filter((x) => SECTIONS.includes(x));
   const customised = localStorage.getItem(KEY) !== null;
-  if (is85 && !customised) shown.sort((a, b) => ORDER85.indexOf(a) - ORDER85.indexOf(b));
+  if (!customised) shown.sort((a, b) => ORDER85.indexOf(a) - ORDER85.indexOf(b));
   const hidden = SECTIONS.filter((x) => !items.includes(x));
 
   return (
@@ -191,7 +195,7 @@ export function QuickPanel({ open, mode, onClose, onSettings }: Props) {
                 key={id}
                 data-tile-id={id}
                 className={`relative min-w-0 min-h-0 ${((sizes[id] ?? 1) === 1 && (tileRows[id] ?? 1) === 1 && !["brightness", "volume", "media"].includes(id)) ? "quick-item-compact" : ""}`}
-                style={{ gridColumn: id === "media" ? "span 2" : ["brightness", "volume"].includes(id) ? "span 1" : ["wifi", "bluetooth"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume"].includes(id) ? "span 2" : id === "media" ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
+                style={{ gridColumn: id === "media" ? "span 4" : ["brightness", "volume"].includes(id) ? "span 2" : ["wifi", "sound"].includes(id) ? "span 2" : `span ${Math.max(1, Math.min(4, sizes[id] ?? 1))}`, gridRow: ["brightness", "volume"].includes(id) ? "span 2" : id === "media" ? "span 2" : `span ${Math.max(1, Math.min(6, tileRows[id] ?? 1))}`, minWidth: 0 }}
                 draggable={edit}
                 onPointerDown={(e) => {
                   if ((e.target as HTMLElement).tagName === "INPUT") return;
