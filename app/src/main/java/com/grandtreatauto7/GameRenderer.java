@@ -56,8 +56,6 @@ public class GameRenderer implements GLSurfaceView.Renderer {
             if(!blocked(nx,nz)){moveX=nx;moveZ=nz;} else {health=Math.max(0,health-2.0f);notifyMessage("COLLISION");}
             if(jumpTimer>0)jumpTimer-=dt;
             if(messageFrames>0)messageFrames--;
-            // Simple pedestrian contact collision and health feedback.
-            for(int i=0;i<8;i++){float[] n=ped(i);if(Math.hypot(moveX-n[0],moveZ-n[1])<.65f){health=Math.max(0,health-.015f);}}
             if(health<=0){gameOver=true;joyX=0;joyY=0;}
         }
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
@@ -103,6 +101,7 @@ public class GameRenderer implements GLSurfaceView.Renderer {
             float cx=bx*10f+5,cz=bz*10f+5;
             if(Math.abs(x-cx)<4.25f&&Math.abs(z-cz)<4.25f)return true;
         }
+        for(int i=0;i<8;i++){float[] n=ped(i);if(Math.hypot(x-n[0],z-n[1])<.82f)return true;}
         return Math.abs(x)>82||Math.abs(z)>82;
     }
     void drawHuman(float x,float z,float height,float torso,float arm,float leg,float r,float g,float b){
