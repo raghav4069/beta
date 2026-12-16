@@ -13,7 +13,7 @@ public class GameRenderer implements GLSurfaceView.Renderer {
     volatile float health=100;
     volatile int messageFrames=0;
     volatile String message="";
-    float[] projection=new float[16],view=new float[16],model=new float[16],mvp=new float[16];
+    float[] projection=new float[16],view=new float[16],model=new float[16],mvp=new float[16],tempMvp=new float[16];
     int program,pos,matrix,color;
     FloatBuffer vertices;
     long lastTime=System.nanoTime();
@@ -63,7 +63,8 @@ public class GameRenderer implements GLSurfaceView.Renderer {
         float back=firstPerson?0:7.2f;
         float camX=px-(float)Math.sin(ang)*back,camY=firstPerson?1.55f:5.4f,camZ=pz+(float)Math.cos(ang)*back;
         float lookX=px+(float)Math.sin(ang)*12,lookZ=pz-(float)Math.cos(ang)*12;
-        Matrix.setLookAtM(view,0,camX,camY,camZ,lookX,.8f,lookZ,0,1,0);
+        float lookY=(firstPerson?1.55f:.8f)+pitch*.08f;
+        Matrix.setLookAtM(view,0,camX,camY,camZ,lookX,lookY,lookZ,0,1,0);
         GLES20.glUseProgram(program);GLES20.glEnableVertexAttribArray(pos);GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,0,vertices);
         // Expanded original downtown street grid: broad asphalt avenues, curbs,
         // sidewalks, lane dividers, stop bars and crosswalks.
@@ -163,7 +164,7 @@ public class GameRenderer implements GLSurfaceView.Renderer {
     }
     void draw(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b,float a){
         Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);
-        Matrix.multiplyMM(mvp,0,view,0,model,0);float[] out=new float[16];Matrix.multiplyMM(out,0,projection,0,mvp,0);
-        GLES20.glUniformMatrix4fv(matrix,1,false,out,0);GLES20.glUniform4f(color,r,g,b,a);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
+        Matrix.multiplyMM(mvp,0,view,0,model,0);Matrix.multiplyMM(tempMvp,0,projection,0,mvp,0);
+        GLES20.glUniformMatrix4fv(matrix,1,false,tempMvp,0);GLES20.glUniform4f(color,r,g,b,a);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);
     }
 }
