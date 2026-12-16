@@ -65,44 +65,93 @@ public class GameRenderer implements GLSurfaceView.Renderer {
         float lookX=px+(float)Math.sin(ang)*12,lookZ=pz-(float)Math.cos(ang)*12;
         Matrix.setLookAtM(view,0,camX,camY,camZ,lookX,.8f,lookZ,0,1,0);
         GLES20.glUseProgram(program);GLES20.glEnableVertexAttribArray(pos);GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,0,vertices);
-        // Asphalt ground, sidewalks and a clear city street grid.
-        draw(0,-.32f,0,90,.15f,90,.22f,.25f,.27f,1);
-        for(int k=-8;k<=8;k++){
-            draw(k*10f,-.12f,0,2.8f,.025f,90,.12f,.13f,.14f,1);
-            draw(0,-.115f,k*10f,90,.025f,2.8f,.12f,.13f,.14f,1);
-            draw(k*10f,-.04f,0,3.5f,.05f,90,.55f,.53f,.48f,1);
-            draw(0,-.04f,k*10f,90,.05f,3.5f,.55f,.53f,.48f,1);
-        }
-        // Buildings arranged on blocks, with lit window bands and roof details.
-        for(int x=-7;x<=7;x++)for(int z=-7;z<=7;z++){
-            if(Math.abs(x)%2==0 && Math.abs(z)%2==0){
-                float bx=x*10f+5,bz=z*10f+5;
-                float height=5.5f+((x*x+z*z)%5)*2.1f;
-                float r=.35f+((x+z+30)%4)*.07f;
-                draw(bx,height/2,bz,3.7f,height/2,3.7f,r,.43f,.48f,1);
-                draw(bx,height+.12f,bz,3.9f,.12f,3.9f,.20f,.23f,.27f,1);
-                for(int floor=1;floor<=(int)(height/2.5f);floor++)
-                    draw(bx,height-floor*2.0f,bz-3.76f,2.8f,.055f,.035f,.82f,.76f,.48f,1);
+        // Expanded original downtown street grid: broad asphalt avenues, curbs,
+        // sidewalks, lane dividers, stop bars and crosswalks.
+        draw(0,-.38f,0,100,.18f,100,.22f,.25f,.27f,1);
+        for(int k=-5;k<=5;k++){
+            float road=k*20f;
+            draw(road,-.13f,0,4.4f,.035f,100,.105f,.115f,.125f,1);
+            draw(0,-.13f,road,100,.035f,4.4f,.105f,.115f,.125f,1);
+            for(int side=-1;side<=1;side+=2){
+                draw(road+side*5.25f,-.045f,0,1.0f,.07f,100,.57f,.55f,.49f,1);
+                draw(0,-.045f,road+side*5.25f,100,.07f,1.0f,.57f,.55f,.49f,1);
+                draw(road+side*4.35f,-.075f,0,.10f,.018f,100,.82f,.82f,.76f,1);
+                draw(0,-.075f,road+side*4.35f,100,.018f,.10f,.82f,.82f,.76f,1);
+            }
+            // Broken centre lines and short crosswalk bars at each junction.
+            for(int m=-9;m<=9;m+=2){
+                float d=m*5f;
+                draw(road,-.075f,d,.075f,.018f,1.65f,.91f,.76f,.28f,1);
+                draw(d,-.075f,road,1.65f,.018f,.075f,.91f,.76f,.28f,1);
+            }
+            for(int q=-3;q<=3;q++){
+                float off=q*.48f;
+                draw(road+off,-.07f,road-5.8f,.16f,.02f,1.0f,.91f,.91f,.87f,1);
+                draw(road-5.8f,-.07f,road+off,1.0f,.02f,.16f,.91f,.91f,.87f,1);
             }
         }
+        // Mixed-use city blocks: varied towers, mid-rise offices and low commercial buildings.
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
+            float bx=x*20f+10,bz=z*20f+10;
+            int seed=Math.abs(x*17+z*31);
+            float width=5.4f+(seed%3)*1.2f;
+            float depth=5.4f+((seed/3)%3)*1.2f;
+            float height=6.5f+(seed%7)*2.7f;
+            float r=.30f+(seed%5)*.055f;
+            draw(bx,height/2,bz,width,height/2,depth,r,.40f,.46f,1);
+            draw(bx,height+.14f,bz,width+.18f,.14f,depth+.18f,.18f,.21f,.25f,1);
+            // Recessed-looking window strips on two street-facing sides.
+            for(int floor=1;floor<=(int)(height/2.6f);floor++){
+                float wy=height-floor*2.15f;
+                draw(bx,wy,bz-depth-.012f,width*.72f,.12f,.035f,.19f,.36f,.48f,1);
+                draw(bx+width+.012f,wy,bz, .035f,.12f,depth*.72f,.18f,.34f,.45f,1);
+            }
+            // Rooftop service rooms and HVAC blocks.
+            draw(bx-width*.42f,height+.42f,bz-depth*.35f,.72f,.30f,.62f,.32f,.35f,.38f,1);
+        }
+        drawStreetFurniture();
         // Player character: head, torso, arms and legs; simple articulated low-poly stand-in.
         if(inCar){draw(px,.52f,pz,1.15f,.5f,2.0f,.82f,.12f,.09f,1);draw(px,.98f,pz, .52f,.18f,.62f,.12f,.13f,.15f,1);}
         else drawHuman(px,pz,.92f,.82f,.28f,.18f,.92f,.70f,.52f);
         // Pedestrians in the nearby neighbourhood.
         for(int i=0;i<8;i++){float[] n=ped(i);drawHuman(n[0],n[1],.88f,.72f,.22f,.16f,.22f+.08f*(i%4),.42f,.66f);}
         // Parked cars with wheels represented as dark side blocks.
-        for(int i=0;i<5;i++){float cx=-18+i*9,cz=13+(i%2)*3;draw(cx,.48f,cz,1.0f,.42f,1.8f,.12f,.42f,.78f,1);draw(cx-1,.24f,cz, .18f,.24f,.48f,.06f,.06f,.07f,1);draw(cx+1,.24f,cz,.18f,.24f,.48f,.06f,.06f,.07f,1);}
+        for(int i=0;i<8;i++){float cx=-28+i*8,cz=12+(i%2)*2.6f;draw(cx,.48f,cz,1.0f,.42f,1.8f,.12f,.42f,.78f,1);draw(cx-1,.24f,cz,.18f,.24f,.48f,.06f,.06f,.07f,1);draw(cx+1,.24f,cz,.18f,.24f,.48f,.06f,.06f,.07f,1);}
         GLES20.glDisableVertexAttribArray(pos);
     }
     float[] ped(int i){return new float[]{-13+(i%4)*8, -15+(i/4)*9};}
     boolean blocked(float x,float z){
-        // AABB collision against the building footprints; roads remain open.
-        for(int bx=-7;bx<=7;bx++)for(int bz=-7;bz<=7;bz++)if(Math.abs(bx)%2==0&&Math.abs(bz)%2==0){
-            float cx=bx*10f+5,cz=bz*10f+5;
-            if(Math.abs(x-cx)<4.25f&&Math.abs(z-cz)<4.25f)return true;
+        // AABB collision against each city-block building footprint.
+        for(int bx=-4;bx<=4;bx++)for(int bz=-4;bz<=4;bz++){
+            int seed=Math.abs(bx*17+bz*31);
+            float cx=bx*20f+10,cz=bz*20f+10;
+            float halfW=(5.4f+(seed%3)*1.2f)+.48f;
+            float halfD=(5.4f+((seed/3)%3)*1.2f)+.48f;
+            if(Math.abs(x-cx)<halfW&&Math.abs(z-cz)<halfD)return true;
         }
         for(int i=0;i<8;i++){float[] n=ped(i);if(Math.hypot(x-n[0],z-n[1])<.82f)return true;}
         return Math.abs(x)>82||Math.abs(z)>82;
+    }
+
+    void drawStreetFurniture(){
+        // Repeating streetlights, traffic signal poles and small roadside trees.
+        for(int k=-4;k<=4;k++){
+            float p=k*20f;
+            for(int side=-1;side<=1;side+=2){
+                float sx=p+side*6.4f;
+                draw(sx,2.35f,4.8f, .075f,2.35f,.075f,.16f,.17f,.18f,1);
+                draw(sx,4.65f,4.05f,.72f,.075f,.075f,.88f,.82f,.62f,1);
+                draw(sx,2.0f,-5.1f,.10f,2.0f,.10f,.19f,.20f,.21f,1);
+                draw(sx,4.05f,-5.1f,.32f,.38f,.25f,.12f,.16f,.18f,1);
+                draw(sx,4.05f,-5.1f,.12f,.12f,.12f,.75f,.12f,.10f,1);
+            }
+        }
+        // Park trees on selected corners; trunks and simple leafy crowns.
+        for(int k=-4;k<=4;k+=2){
+            float tx=k*20f+6.8f,tz=k*20f+6.8f;
+            draw(tx,.85f,tz,.16f,.85f,.16f,.31f,.20f,.11f,1);
+            draw(tx,2.05f,tz,.95f,1.05f,.95f,.13f,.34f,.20f,1);
+        }
     }
     void drawHuman(float x,float z,float height,float torso,float arm,float leg,float r,float g,float b){
         draw(x,height*.48f,z,.20f,torso*.45f,.16f,r,g,b,1);
