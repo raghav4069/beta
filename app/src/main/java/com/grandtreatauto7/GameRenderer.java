@@ -53,7 +53,16 @@ public class GameRenderer implements GLSurfaceView.Renderer {
             float forward=-joyY*speed*dt,side=joyX*speed*dt;
             float nx=moveX+(float)Math.cos(angle)*side+(float)Math.sin(angle)*forward;
             float nz=moveZ-(float)Math.sin(angle)*side+(float)Math.cos(angle)*forward;
-            if(!blocked(nx,nz)){moveX=nx;moveZ=nz;} else {health=Math.max(0,health-2.0f);notifyMessage("COLLISION");}
+            // Resolve movement on each axis separately so the player can slide
+            // along walls instead of sticking at corners. Substeps prevent tunnelling.
+            float steps=Math.max(1f,(float)Math.ceil(Math.max(Math.abs(nx-moveX),Math.abs(nz-moveZ))/.35f));
+            float sx=(nx-moveX)/steps, sz=(nz-moveZ)/steps;
+            boolean collided=false;
+            for(int step=0;step<(int)steps;step++){
+                if(!blocked(moveX+sx,moveZ)) moveX+=sx; else collided=true;
+                if(!blocked(moveX,moveZ+sz)) moveZ+=sz; else collided=true;
+            }
+            if(collided && messageFrames<=0) notifyMessage("OBSTACLE");
             if(jumpTimer>0)jumpTimer-=dt;
             if(messageFrames>0)messageFrames--;
             if(health<=0){gameOver=true;joyX=0;joyY=0;}
@@ -111,9 +120,11 @@ public class GameRenderer implements GLSurfaceView.Renderer {
             draw(bx-width*.42f,height+.42f,bz-depth*.35f,.72f,.30f,.62f,.32f,.35f,.38f,1);
         }
         drawStreetFurniture();
-        // Player character: head, torso, arms and legs; simple articulated low-poly stand-in.
-        if(inCar){draw(px,.52f,pz,1.15f,.5f,2.0f,.82f,.12f,.09f,1);draw(px,.98f,pz, .52f,.18f,.62f,.12f,.13f,.15f,1);}
-        else drawHuman(px,pz,.92f,.82f,.28f,.18f,.92f,.70f,.52f);
+        // Player vehicle is a visible, collidable sedan parked beside the spawn road.
+        if(!inCar){draw(3.0f,.50f,2.0f,1.05f,.43f,1.85f,.12f,.38f,.78f,1);draw(3.0f,.91f,2.0f,.68f,.20f,.82f,.12f,.17f,.22f,1);}
+        // Player character: hide the body in first-person to avoid clipping through the camera.
+        if(inCar){draw(px,.52f,pz,1.15f,.5f,2.0f,.82f,.12f,.09f,1);draw(px,.98f,pz,.52f,.18f,.62f,.12f,.13f,.15f,1);}
+        else if(!firstPerson) drawHuman(px,pz,.92f,.82f,.28f,.18f,.92f,.70f,.52f);
         // Pedestrians in the nearby neighbourhood.
         for(int i=0;i<8;i++){float[] n=ped(i);drawHuman(n[0],n[1],.88f,.72f,.22f,.16f,.22f+.08f*(i%4),.42f,.66f);}
         // Parked cars with wheels represented as dark side blocks.
@@ -121,17 +132,45 @@ public class GameRenderer implements GLSurfaceView.Renderer {
         GLES20.glDisableVertexAttribArray(pos);
     }
     float[] ped(int i){return new float[]{-13+(i%4)*8, -15+(i/4)*9};}
+    boolean circleAabb(float x,float z,float cx,float cz,float halfX,float halfZ,float radius){
+        float qx=Math.max(cx-halfX,Math.min(x,cx+halfX));
+        float qz=Math.max(cz-halfZ,Math.min(z,cz+halfZ));
+        float dx=x-qx,dz=z-qz;
+        return dx*dx+dz*dz<radius*radius;
+    }
     boolean blocked(float x,float z){
-        // AABB collision against each city-block building footprint.
+        final float radius=inCar?.62f:.38f;
+        // Solid building footprints use the same dimensions as the rendered meshes.
         for(int bx=-4;bx<=4;bx++)for(int bz=-4;bz<=4;bz++){
             int seed=Math.abs(bx*17+bz*31);
             float cx=bx*20f+10,cz=bz*20f+10;
-            float halfW=(5.4f+(seed%3)*1.2f)+.48f;
-            float halfD=(5.4f+((seed/3)%3)*1.2f)+.48f;
-            if(Math.abs(x-cx)<halfW&&Math.abs(z-cz)<halfD)return true;
+            float halfW=5.4f+(seed%3)*1.2f;
+            float halfD=5.4f+((seed/3)%3)*1.2f;
+            if(circleAabb(x,z,cx,cz,halfW,halfD,radius))return true;
         }
-        for(int i=0;i<8;i++){float[] n=ped(i);if(Math.hypot(x-n[0],z-n[1])<.82f)return true;}
-        return Math.abs(x)>82||Math.abs(z)>82;
+        // The player's parked sedan is an obstacle only while on foot.
+        if(!inCar && circleAabb(x,z,3.0f,2.0f,1.05f,1.85f,radius+.12f))return true;
+        // Parked traffic along the avenue.
+        for(int i=0;i<8;i++){
+            float cx=-28+i*8,cz=12+(i%2)*2.6f;
+            if(circleAabb(x,z,cx,cz,1.0f,1.8f,radius+.18f))return true;
+        }
+        // Pedestrian capsules approximated by circular footprints.
+        for(int i=0;i<8;i++){float[] n=ped(i);if(Math.hypot(x-n[0],z-n[1])<radius+.38f)return true;}
+        // Streetlight poles and tree trunks; leave the sidewalk edge traversable.
+        for(int k=-4;k<=4;k++){
+            float p=k*20f;
+            for(int side=-1;side<=1;side+=2){
+                float sx=p+side*6.4f;
+                if(Math.hypot(x-sx,z-4.8f)<radius+.16f)return true;
+                if(Math.hypot(x-sx,z+5.1f)<radius+.16f)return true;
+            }
+        }
+        for(int k=-4;k<=4;k+=2){
+            float tx=k*20f+6.8f,tz=k*20f+6.8f;
+            if(Math.hypot(x-tx,z-tz)<radius+.28f)return true;
+        }
+        return Math.abs(x)>102||Math.abs(z)>102;
     }
 
     void drawStreetFurniture(){
