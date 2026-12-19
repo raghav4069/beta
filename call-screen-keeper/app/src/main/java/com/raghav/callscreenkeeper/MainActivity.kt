@@ -59,12 +59,16 @@ class MainActivity : Activity() {
                 enableMonitoring()
             }
         }
+        val accessibility = Button(this).apply {
+            text = "Enable Accessibility service"
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        }
         val access = Button(this).apply {
             text = "Enable notification access for WhatsApp"
             setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         }
         val note = TextView(this).apply {
-            text = "This beta requests phone-state and optional notification access only to detect calls. Android and Samsung may still force the display off when the proximity sensor is covered. Ordinary apps cannot switch off that system sensor."
+            text = "Accessibility watches for the Phone and WhatsApp call screens and requests the display to wake. Important: Samsung's proximity sensor can still turn the display off when covered. Android does not let an ordinary app disable or override that sensor, even with Accessibility permission. Accessibility access is powerful; enable it only for this app if you accept that trade-off."
             textSize = 14f
             setTextColor(0xFF52627A.toInt())
             setPadding(0, 24, 0, 0)
@@ -72,6 +76,7 @@ class MainActivity : Activity() {
         root.addView(title)
         root.addView(status)
         root.addView(toggle)
+        root.addView(accessibility)
         root.addView(access)
         root.addView(note)
         setContentView(root)
